@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +38,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.cell.SectionUniversalLawrence
 import io.horizontalsystems.walletkit.ui.helpers.LinkHelper
+import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
@@ -87,7 +88,6 @@ fun PrivacyScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
         ) {
             VSpacer(12.dp)
@@ -104,7 +104,9 @@ fun PrivacyScreen(
                         viewModel.toggleUiStats(it)
 
                         stat(page = StatPage.Privacy, event = StatEvent.EnableUiStats(it))
-                    })
+                    },
+                    switchModifier = Modifier.testTag(TestTags.PRIVACY_SHARE_UI_DATA),
+                )
             }
             InfoText(
                 text = stringResource(R.string.ShareUiDataDescription),
@@ -137,8 +139,11 @@ fun PrivacyScreen(
 fun ShareUiDataBlock(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    switchModifier: Modifier = Modifier,
 ) {
     SecurityCenterCell(
+        modifier = modifier,
         start = {
             Icon(
                 modifier = Modifier.size(24.dp),
@@ -157,7 +162,8 @@ fun ShareUiDataBlock(
         end = {
             HsSwitch(
                 checked = checked,
-                onCheckedChange = onCheckedChange
+                onCheckedChange = onCheckedChange,
+                modifier = switchModifier,
             )
         },
         onClick = { onCheckedChange.invoke(!checked) }

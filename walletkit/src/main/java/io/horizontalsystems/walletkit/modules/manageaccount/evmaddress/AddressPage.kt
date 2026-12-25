@@ -25,11 +25,12 @@ import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AddressPage(val input: Input) : HSPage(screenshotEnabled = false) {
+data class AddressPage(val input: Input) : HSPage(screenshotEnabled = false, requireAuthorization = true) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
@@ -84,7 +85,15 @@ private fun AddressScreen(
                     stat(page = statPage, event = StatEvent.Open(StatPage.Info))
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ActionButton(R.string.Alert_Copy) {
+                TextHelper.copyText(address)
+                HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+
+                stat(page = statPage, event = StatEvent.Copy(statEntity))
+            }
+        },
     ) {
         Column {
             Column(
@@ -95,13 +104,7 @@ private fun AddressScreen(
             ) {
                 Spacer(Modifier.height(12.dp))
                 HidableContent(address)
-                Spacer(Modifier.height(24.dp))
-            }
-            ActionButton(R.string.Alert_Copy) {
-                TextHelper.copyText(address)
-                HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
-
-                stat(page = statPage, event = StatEvent.Copy(statEntity))
+                BottomBarShadeSpace()
             }
         }
     }

@@ -1,6 +1,5 @@
 package io.horizontalsystems.walletkit.modules.manageaccount
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +28,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.TextImportantWarning
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.coroutines.launch
 
@@ -61,27 +61,20 @@ fun SecretKeyScreen(
                     onOpenFaq()
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ActionButton(R.string.Alert_Copy) { showBottomSheet = true }
+        },
     ) {
-        Column {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.Top
-            ) {
-                VSpacer(12.dp)
-                TextImportantWarning(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    text = stringResource(R.string.PrivateKeys_NeverShareWarning)
-                )
-                VSpacer(24.dp)
-                HidableContent(secretKey, hideScreenText, onToggleHidden)
-            }
-
-            ActionButton(R.string.Alert_Copy) {
-                showBottomSheet = true
-            }
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            VSpacer(12.dp)
+            TextImportantWarning(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                text = stringResource(R.string.PrivateKeys_NeverShareWarning)
+            )
+            VSpacer(24.dp)
+            HidableContent(secretKey, hideScreenText, onToggleHidden)
+            BottomBarShadeSpace()
         }
         if (showBottomSheet) {
             ConfirmCopyBottomSheet(

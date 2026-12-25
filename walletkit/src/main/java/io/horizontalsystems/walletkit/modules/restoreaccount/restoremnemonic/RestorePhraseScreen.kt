@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -80,6 +77,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.caption_lucian
 import io.horizontalsystems.walletkit.ui.compose.observeKeyboardState
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.controls.WalletNameInput
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
@@ -158,10 +156,43 @@ fun RestorePhrase(
     HSScaffold(
         title = stringResource(R.string.ManageAccounts_ImportWallet),
         onBack = onBackClick,
+        bottomBar = {
+            Column {
+                ButtonsGroupWithShade {
+                    HSButton(
+                        title = stringResource(R.string.Button_Next),
+                        variant = ButtonVariant.Primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .testTag(TestTags.RESTORE_NEXT),
+                        onClick = viewModel::onProceed,
+                    )
+                }
+                // Under the button, so that the suggestions sit on the keyboard.
+                if (isMnemonicPhraseInputFocused && keyboardState == Keyboard.Opened) {
+                    SuggestionsBar(wordSuggestions = uiState.wordSuggestions) { wordItem, suggestion ->
+                        HudHelper.vibrate(context)
+
+                        val cursorIndex = wordItem.range.first + suggestion.length + 1
+                        var text = textState.text.replaceRange(wordItem.range, suggestion)
+
+                        if (text.length < cursorIndex) {
+                            text = "$text "
+                        }
+
+                        textState = TextFieldValue(
+                            text = text,
+                            selection = TextRange(cursorIndex)
+                        )
+
+                        viewModel.onEnterMnemonicPhrase(text, cursorIndex)
+                    }
+                }
+            }
+        },
     ) {
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.ime)
-        ) {
+        Column {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -345,39 +376,7 @@ fun RestorePhrase(
                         onEnterPassphrase = viewModel::onEnterPassphrase
                     )
                 }
-
-                VSpacer(72.dp)
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    title = stringResource(R.string.Button_Next),
-                    variant = ButtonVariant.Primary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .testTag(TestTags.RESTORE_NEXT),
-                    onClick = viewModel::onProceed,
-                )
-            }
-            if (isMnemonicPhraseInputFocused && keyboardState == Keyboard.Opened) {
-                SuggestionsBar(wordSuggestions = uiState.wordSuggestions) { wordItem, suggestion ->
-                    HudHelper.vibrate(context)
-
-                    val cursorIndex = wordItem.range.first + suggestion.length + 1
-                    var text = textState.text.replaceRange(wordItem.range, suggestion)
-
-                    if (text.length < cursorIndex) {
-                        text = "$text "
-                    }
-
-                    textState = TextFieldValue(
-                        text = text,
-                        selection = TextRange(cursorIndex)
-                    )
-
-                    viewModel.onEnterMnemonicPhrase(text, cursorIndex)
-                }
+                BottomBarShadeSpace()
             }
         }
     }

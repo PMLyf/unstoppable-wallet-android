@@ -20,6 +20,7 @@ import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
 import io.horizontalsystems.walletkit.modules.nav3.HSPageSerializer
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
@@ -59,6 +60,18 @@ fun PasskeyTermsScreen(
     HSScaffold(
         title = stringResource(R.string.CreateNewWallet_PasskeyTerms),
         onBack = navigation::removeLastOrNull,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = stringResource(R.string.Button_UnderstandAndContinue),
+                    onClick = { viewModel.onContinueClick() },
+                    enabled = viewModel.uiState.buttonEnabled
+                )
+            }
+        },
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -84,18 +97,7 @@ fun PasskeyTermsScreen(
                     }
                 }
 
-                VSpacer(56.dp)
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = stringResource(R.string.Button_UnderstandAndContinue),
-                    onClick = { viewModel.onContinueClick() },
-                    enabled = viewModel.uiState.buttonEnabled
-                )
+                BottomBarShadeSpace()
             }
         }
     }

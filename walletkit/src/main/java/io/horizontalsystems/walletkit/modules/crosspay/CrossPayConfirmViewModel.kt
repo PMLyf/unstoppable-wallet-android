@@ -10,11 +10,12 @@ import io.horizontalsystems.walletkit.core.ethereum.CautionViewItem
 import io.horizontalsystems.walletkit.core.managers.CurrencyManager
 import io.horizontalsystems.walletkit.entities.Currency
 import io.horizontalsystems.walletkit.entities.SwapRecord
-import io.horizontalsystems.walletkit.modules.multiswap.DepositNotSendableException
 import io.horizontalsystems.walletkit.modules.multiswap.SwapCommitFailedException
 import io.horizontalsystems.walletkit.modules.multiswap.SwapCommitFailure
 import io.horizontalsystems.walletkit.modules.multiswap.TimerService
 import io.horizontalsystems.walletkit.modules.multiswap.UnpricedDeposit
+import io.horizontalsystems.walletkit.modules.multiswap.checkSignable
+import io.horizontalsystems.walletkit.modules.multiswap.unseenWarnings
 import io.horizontalsystems.walletkit.modules.multiswap.history.SwapOperation
 import io.horizontalsystems.walletkit.modules.multiswap.history.SwapRecordManager
 import io.horizontalsystems.walletkit.modules.multiswap.history.SwapStatus
@@ -26,6 +27,7 @@ import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.FeePrior
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionServiceFactory
 import io.horizontalsystems.walletkit.modules.multiswap.ui.DataField
 import io.horizontalsystems.walletkit.modules.send.SendModule
+import io.horizontalsystems.walletkit.modules.send.SendNodeFailover
 import io.horizontalsystems.walletkit.modules.xrate.XRateService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +81,10 @@ class CrossPayConfirmViewModel(
     // Stands in for the send service's cautions while the preview has nothing to estimate: the
     // only check possible before the order exists is the deposit against the balance.
     private var unpricedCaution: CautionViewItem? = null
+    // Warnings of a committed deposit that the screen had not shown, see unseenWarnings. They
+    // stay on the screen, so the next press is made with them in view.
+    @Volatile
+    private var depositWarnings: List<CautionViewItem> = emptyList()
     private var error: Throwable? = null
     private var initialLoading = true
     private var sendTransactionState = sendTransactionService.stateFlow.value
@@ -90,6 +96,14 @@ class CrossPayConfirmViewModel(
     // concurrent send (double-tap) so the same deposit is never sent twice.
     @Volatile
     private var isSending = false
+
+    // Holds the caution of a deposit that may be out. While it is set nothing sends, previews or
+    // estimates again: a new press would create a second order and pay that one too.
+    private val deliveryGuard = CrossPayDeliveryGuard(SendNodeFailover.forToken(tokenIn)) { emitState() }
+
+    // The preview a commit has consumed. It stays on screen until its replacement lands, and
+    // Send stays closed for it meanwhile.
+    private val spentPreview = CrossPaySpentPreview()
 
     // The in-flight preview. A new preview cancels the previous one so two responses never
     // interleave their `preview`/`depositData` writes.
@@ -118,7 +132,7 @@ class CrossPayConfirmViewModel(
             // downstream throw would kill viewModelScope and freeze the screen; Flow.catch
             // only sees upstream failures) so the collector survives for later changes.
             sendTransactionService.sendTransactionSettingsFlow.collect {
-                if (isSending) return@collect
+                if (isSending || deliveryGuard.caution != null) return@collect
                 val data = depositData ?: return@collect
                 try {
                     withContext(serviceDispatcher) {
@@ -155,6 +169,7 @@ class CrossPayConfirmViewModel(
         // With no stand-in there is no estimate to show, and the send service's state describes
         // whatever it was last fed, not this preview.
         val unpriced = preview != null && preview.stubDepositAddress == null
+        val estimateCautions = if (unpriced) listOfNotNull(unpricedCaution) else sendTransactionState.cautions
 
         return CrossPayConfirmUiState(
             initialLoading = initialLoading,
@@ -169,13 +184,15 @@ class CrossPayConfirmViewModel(
             estimatedTime = preview?.estimatedTime,
             currency = currency,
             networkFee = if (unpriced) null else sendTransactionState.networkFee,
-            cautions = if (unpriced) listOfNotNull(unpricedCaution) else sendTransactionState.cautions,
+            cautions = estimateCautions + unseenWarnings(shown = estimateCautions, rebuilt = depositWarnings),
             transactionFields = if (unpriced) emptyList() else sendTransactionState.fields,
             canSend = preview != null && error == null &&
-                    (if (unpriced) unpricedCaution == null else sendTransactionState.sendable),
+                    (if (unpriced) unpricedCaution == null else sendTransactionState.sendable) &&
+                    deliveryGuard.caution == null && !spentPreview.isSpent(preview),
             hasSettings = sendTransactionService.hasSettings,
             hasNonceSettings = sendTransactionService.hasNonceSettings,
             error = error,
+            maybeSentCaution = deliveryGuard.caution,
         )
     }
 
@@ -184,7 +201,7 @@ class CrossPayConfirmViewModel(
      * deposit data are dropped first, so a stale preview can never sit under a live Send button.
      */
     fun refresh() {
-        if (isSending) return
+        if (isSending || deliveryGuard.caution != null) return
 
         preview = null
         depositData = null
@@ -201,7 +218,7 @@ class CrossPayConfirmViewModel(
     }
 
     private fun requestPreview() {
-        if (isSending) return
+        if (isSending || deliveryGuard.caution != null) return
 
         previewJob?.cancel()
         previewJob = viewModelScope.launch(serviceDispatcher) {
@@ -283,11 +300,21 @@ class CrossPayConfirmViewModel(
      * broadcasts it, records the payment and reports the hash. A [SwapCommitFailedException] means
      * the order could not be created or its deposit could not be built: a fresh preview is already
      * being loaded, and the screen only shows the reason briefly.
+     *
+     * A send that fails after a node may have taken the deposit ends in one of two ways. Either
+     * the deposit is found on the chain and the payment is recorded as sent, as if the send had
+     * succeeded; or a `DepositMaybeSentException` is thrown, and the screen keeps a caution
+     * under which nothing is sent again.
      */
-    suspend fun send(): SendTransactionResult = withContext(serviceDispatcher) {
+    suspend fun send(): Unit = withContext(serviceDispatcher) {
         val preview = preview ?: throw CrossPayError.CommitFailed()
+        // What the user pressed Send under. Read before the deposit is built: the on-screen
+        // service may take it, and its cautions with it.
+        val shownCautions = uiState.cautions
 
         synchronized(this@CrossPayConfirmViewModel) {
+            deliveryGuard.requireNothingMaybeSent()
+            spentPreview.requireFresh(preview)
             if (isSending) throw CrossPayError.CommitFailed()
             isSending = true
         }
@@ -318,7 +345,10 @@ class CrossPayConfirmViewModel(
             // The order exists from here on. A deposit that cannot be built or sent leaves it to
             // lapse unfunded, and the screen re-previews so a retry never reuses it.
             val service = try {
-                sendServiceFor(depositData(preview, order.depositAmount, order.depositAddress, order.attachment))
+                sendServiceFor(
+                    depositData(preview, order.depositAmount, order.depositAddress, order.attachment),
+                    shownCautions,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -334,13 +364,17 @@ class CrossPayConfirmViewModel(
             // the spent token already forces one on the next press, through a notice.
             val recordId = swapRecordManager.save(swapRecord(order))
 
-            val result = try {
-                service.sendTransaction()
-            } finally {
-                if (service !== sendTransactionService) service.clear()
+            // There is a hash too when the send failed and the deposit turned out to be delivered
+            // all the same: the guard then gives the hash it was found by.
+            val depositHash = deliveryGuard.hashOfDeposit {
+                try {
+                    transactionHash(service.sendTransaction())
+                } finally {
+                    if (service !== sendTransactionService) service.clear()
+                }
             }
 
-            transactionHash(result)?.let { txHash ->
+            depositHash?.let { txHash ->
                 swapRecordManager.updateTransactionHash(recordId, txHash)
                 // Best-effort and off the critical path: funds have moved, so the screen must
                 // not wait on the report, and tracking resolves the payment without it.
@@ -353,8 +387,6 @@ class CrossPayConfirmViewModel(
                 io.horizontalsystems.walletkit.entities.Address(request.recipient),
                 tokenOut.blockchainType,
             )
-
-            result
         } finally {
             synchronized(this@CrossPayConfirmViewModel) { isSending = false }
         }
@@ -363,7 +395,14 @@ class CrossPayConfirmViewModel(
     // The preview on screen is spent or stale: load a new one, keeping the screen's numbers until
     // the fresh ones land.
     private fun requote() {
-        synchronized(this) { isSending = false }
+        synchronized(this) {
+            // In one step with the send ending, so a press that gets in from here on is refused
+            spentPreview.mark(preview)
+            isSending = false
+        }
+        // The button goes by the published state, and the request below publishes nothing
+        // until the server has answered.
+        emitState()
         requestPreview()
     }
 
@@ -371,16 +410,23 @@ class CrossPayConfirmViewModel(
      * The service that signs the committed deposit. The on-screen one when it reflects new data as
      * soon as it is set; otherwise a fresh instance, so no state built for the stand-in can be
      * signed. The fee choices carry over; the estimate is redone for the real destination.
+     *
+     * A deposit with a warning that is not among [shownCautions] is not signed: the warning is
+     * put on the screen and the order is left to lapse, as for a deposit that cannot be built.
+     * The next press is made with the warning in view.
      */
-    private suspend fun sendServiceFor(data: SendTransactionData): AbstractSendTransactionService {
+    private suspend fun sendServiceFor(
+        data: SendTransactionData,
+        shownCautions: List<CautionViewItem>,
+    ): AbstractSendTransactionService {
         val service = sendTransactionService.fresh()?.also { it.start(serviceScope) } ?: sendTransactionService
         try {
             service.setSendTransactionData(data)
-            val state = service.awaitSettled()
-            if (!state.sendable) {
-                // A caution's text can be blank while its title carries the reason.
-                val caution = state.cautions.firstOrNull { it.type == CautionViewItem.Type.Error }
-                throw DepositNotSendableException(caution?.text?.ifBlank { null } ?: caution?.title ?: "Deposit cannot be sent")
+            checkSignable(service.awaitSettled(), shownCautions) {
+                depositWarnings = depositWarnings + it
+                // Published now: the fresh preview that follows publishes nothing until the
+                // server has answered, and the next press must be made with the warning shown.
+                emitState()
             }
             return service
         } catch (e: Throwable) {
@@ -487,4 +533,6 @@ data class CrossPayConfirmUiState(
     val hasSettings: Boolean,
     val hasNonceSettings: Boolean,
     val error: Throwable?,
+    // Set while a deposit may be out: shown above the other cautions, and Send stays closed.
+    val maybeSentCaution: CautionViewItem?,
 )

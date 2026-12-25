@@ -27,6 +27,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.body_grey
 import io.horizontalsystems.walletkit.ui.compose.components.cell.CellBlockchainChecked
 import io.horizontalsystems.walletkit.ui.compose.components.cell.CellUniversal
 import io.horizontalsystems.walletkit.ui.compose.components.cell.SectionUniversalLawrence
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
@@ -66,6 +67,26 @@ private fun FilterByBlockchainsScreen(
                 onClick = navigation::removeLastOrNull
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = if (uiState.selectedBlockchains.isEmpty()) {
+                        stringResource(R.string.Button_Done)
+                    } else {
+                        stringResource(
+                            R.string.Market_Filters_Select,
+                            uiState.selectedBlockchains.size
+                        )
+                    },
+                    onClick = {
+                        navigation.removeLastOrNull()
+                    },
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -94,25 +115,7 @@ private fun FilterByBlockchainsScreen(
                     }
                 }
 
-                VSpacer(height = 32.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = if (uiState.selectedBlockchains.isEmpty()) {
-                        stringResource(R.string.Button_Done)
-                    } else {
-                        stringResource(
-                            R.string.Market_Filters_Select,
-                            uiState.selectedBlockchains.size
-                        )
-                    },
-                    onClick = {
-                        navigation.removeLastOrNull()
-                    },
-                )
+                BottomBarShadeSpace()
             }
         }
     }

@@ -33,7 +33,10 @@ import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class BackupKeyPage(val account: Account) : HSPage(screenshotEnabled = false) {
+data class BackupKeyPage(
+    val account: Account,
+    val skipAuthorization: Boolean = false,
+) : HSPage(screenshotEnabled = false, requireAuthorization = !skipAuthorization) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
@@ -50,6 +53,7 @@ fun RecoveryPhraseScreen(
 
     HSScaffold(
         title = stringResource(R.string.RecoveryPhrase_Title),
+        onBack = navigation::removeLastOrNull,
         menuItems = listOf(
             MenuItem(
                 title = TranslatableString.ResString(R.string.Info_Title),
@@ -57,30 +61,9 @@ fun RecoveryPhraseScreen(
                 onClick = {
                     FaqManager.showFaqPage(navigation, FaqManager.faqPathPrivateKeys)
                 }
-            ),
-            MenuItem(
-                title = TranslatableString.ResString(R.string.Button_Close),
-                icon = R.drawable.close_24,
-                onClick = {
-                    navigation.removeLastOrNull()
-                }
             )
-        )
-    ) {
-        Column {
-            var hidden by remember { mutableStateOf(true) }
-
-            InfoText(text = stringResource(R.string.RecoveryPhrase_Description))
-            Spacer(Modifier.height(12.dp))
-            SeedPhraseList(
-                wordsNumbered = viewModel.wordsNumbered,
-                hidden = hidden
-            ) {
-                hidden = !hidden
-            }
-            Spacer(Modifier.height(24.dp))
-            PassphraseCell(viewModel.passphrase, hidden)
-            Spacer(modifier = Modifier.weight(1f))
+        ),
+        bottomBar = {
             ButtonsGroupWithShade {
                 HSButton(
                     modifier = Modifier
@@ -95,6 +78,21 @@ fun RecoveryPhraseScreen(
                     },
                 )
             }
+        },
+    ) {
+        Column {
+            var hidden by remember { mutableStateOf(true) }
+
+            InfoText(text = stringResource(R.string.RecoveryPhrase_Description))
+            Spacer(Modifier.height(12.dp))
+            SeedPhraseList(
+                wordsNumbered = viewModel.wordsNumbered,
+                hidden = hidden
+            ) {
+                hidden = !hidden
+            }
+            Spacer(Modifier.height(24.dp))
+            PassphraseCell(viewModel.passphrase, hidden)
         }
     }
 }

@@ -3,7 +3,6 @@ package io.horizontalsystems.walletkit.modules.pin
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,11 +33,14 @@ import io.horizontalsystems.walletkit.ui.compose.components.RowUniversal
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object SetDuressPinIntroPage : HSPage() {
+data class SetDuressPinIntroPage(
+    val skipAuthorization: Boolean = false,
+) : HSPage(requireAuthorization = !skipAuthorization) {
     @Composable
     override fun GetContent(navigation: HSNavigation) {
         SetDuressPinIntroScreen(navigation)
@@ -53,6 +55,23 @@ fun SetDuressPinIntroScreen(navigation: HSNavigation) {
     HSScaffold(
         title = stringResource(R.string.DuressPin_Title),
         onBack = navigation::removeLastOrNull,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp),
+                    title = stringResource(R.string.Button_Continue),
+                    onClick = {
+                        if (viewModel.shouldShowSelectAccounts) {
+                            navigation.slideFromRight(SetDuressPinSelectAccountsPage)
+                        } else {
+                            navigation.slideFromRight(SetDuressPinPage())
+                        }
+                    },
+                )
+            }
+        },
     ) {
         Column(
             Modifier
@@ -91,22 +110,7 @@ fun SetDuressPinIntroScreen(navigation: HSNavigation) {
                     borderTop = true
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp),
-                    title = stringResource(R.string.Button_Continue),
-                    onClick = {
-                        if (viewModel.shouldShowSelectAccounts) {
-                            navigation.slideFromRight(SetDuressPinSelectAccountsPage)
-                        } else {
-                            navigation.slideFromRight(SetDuressPinPage())
-                        }
-                    },
-                )
-            }
+            BottomBarShadeSpace()
         }
     }
 }

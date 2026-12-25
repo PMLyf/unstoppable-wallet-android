@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.modules.send.v2
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import io.horizontalsystems.walletkit.modules.crosspay.CrossPayManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,13 +12,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +24,6 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,10 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,12 +50,11 @@ import io.horizontalsystems.designkit.components.HSFolderTab
 import io.horizontalsystems.designkit.components.HSTabsFolder
 import io.horizontalsystems.designkit.components.HSTabsFolderContent
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
+import io.horizontalsystems.walletkit.core.shorten
+import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.chain.ChainRegistry
-import io.horizontalsystems.walletkit.core.providers.Translator
-import io.horizontalsystems.walletkit.core.shorten
 import io.horizontalsystems.walletkit.entities.Address
-import io.horizontalsystems.walletkit.modules.crosspay.CrossPayTabBody
 import io.horizontalsystems.walletkit.modules.enteraddress.AddressOwner
 import io.horizontalsystems.walletkit.modules.memo.HSMemoInput
 import io.horizontalsystems.walletkit.modules.multiswap.SwapError
@@ -83,7 +75,6 @@ import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.HiddenWithKeyboard
-import io.horizontalsystems.walletkit.uiv3.components.rememberTabContentImeInsets
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
 import io.horizontalsystems.walletkit.uiv3.components.controls.AvailableBalanceRow
 import io.horizontalsystems.walletkit.uiv3.components.controls.TokenAmountInput
@@ -102,22 +93,14 @@ fun SendV2Screen(
     val title = (purpose as? SendV2Page.Purpose.Donation)?.title
     val chainPlugin = remember { ChainRegistry[wallet.token.blockchainType] }
     val hasSettings = remember { chainPlugin?.sendSettingsPage(wallet, null) != null }
-    val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     // The amount field takes focus, and the keyboard opens, only when the screen first opens:
     // not again on the way back from confirmation, nor on a tab switch, which closes it.
     var amountFocusRequested by rememberSaveable { mutableStateOf(false) }
 
-    // The Standard and Private tabs each keep their own form and share the recipient and the
-    // amount with each other and with CrossPay through the screen's view model.
-    val formViewModel = if (uiState.tab != SendTab.CrossPay) {
-        viewModel<SendFormViewModel>(
-            key = "SendForm.${uiState.tab}",
-            factory = SendFormViewModel.Factory(wallet, uiState.tab, purpose, viewModel.chainSettingsFlow, viewModel.sharedInput),
-        )
-    } else {
-        null
-    }
+    // The Standard and Private tabs each keep their own form; the amount and the recipient
+    // pass between them through the screen's view model.
+    val formViewModel = sendFormViewModel(wallet, uiState.tab, purpose, viewModel)
 
     HSScaffold(
         title = title ?: stringResource(R.string.Send_Title, wallet.coin.code),
@@ -127,8 +110,9 @@ fun SendV2Screen(
                 MenuItem(
                     title = TranslatableString.ResString(R.string.SendEvmSettings_Title),
                     icon = R.drawable.manage_24,
+                    testTag = TestTags.SEND_SETTINGS,
                     onClick = {
-                        chainPlugin?.sendSettingsPage(wallet, formViewModel?.uiState?.address?.hex)
+                        chainPlugin?.sendSettingsPage(wallet, formViewModel.uiState.address?.hex)
                             ?.let { navigation.slideFromRight(it) }
                     },
                 )
@@ -141,9 +125,6 @@ fun SendV2Screen(
             when (it) {
                 SendTab.Standard -> true
                 SendTab.Private -> uiState.privateSendSupported
-                // Not for a token CrossPay cannot pay out: the recipient gets the wallet's token.
-                SendTab.CrossPay -> purpose is SendV2Page.Purpose.Transfer &&
-                    CrossPayManager.supportsDestination(wallet.token)
             }
         }
 
@@ -155,7 +136,6 @@ fun SendV2Screen(
                     // The amount field keeps its focus across Standard and Private, so the
                     // keyboard would otherwise stay up; a tab switch always closes it.
                     focusManager.clearFocus()
-                    keyboardController?.hide()
                     amountFocusRequested = true
                     viewModel.onSelectTab(tabs[it])
                 },
@@ -166,42 +146,37 @@ fun SendV2Screen(
                     .fillMaxWidth()
                     .weight(1f),
             ) { tab ->
-                val keyboardInsets = rememberTabContentImeInsets(leaving = tab != uiState.tab)
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .windowInsetsPadding(keyboardInsets)
                 ) {
-                    if (tab == SendTab.CrossPay) {
-                        CrossPayTabBody(
-                            navigation = navigation,
-                            wallet = wallet,
-                            sharedInput = viewModel.sharedInput,
-                            keyboardInsets = keyboardInsets,
-                            sendEntryPointDestId = sendEntryPointDestId,
-                        )
-                    } else {
-                        // The tab being left is still shown while it fades out, so each form
-                        // is found by its own tab, not by the selected one.
-                        SendFormTab(
-                            navigation = navigation,
-                            viewModel = viewModel<SendFormViewModel>(
-                                key = "SendForm.$tab",
-                                factory = SendFormViewModel.Factory(wallet, tab, purpose, viewModel.chainSettingsFlow, viewModel.sharedInput),
-                            ),
-                            isPrivateSend = tab == SendTab.Private,
-                            keyboardInsets = keyboardInsets,
-                            sendEntryPointDestId = sendEntryPointDestId,
-                            focusAmount = !amountFocusRequested,
-                            onAmountFocused = { amountFocusRequested = true },
-                        )
-                    }
+                    // The tab being left is still shown while it fades out, so each form
+                    // is found by its own tab, not by the selected one.
+                    SendFormTab(
+                        navigation = navigation,
+                        viewModel = sendFormViewModel(wallet, tab, purpose, viewModel),
+                        isPrivateSend = tab == SendTab.Private,
+                        sendEntryPointDestId = sendEntryPointDestId,
+                        focusAmount = !amountFocusRequested,
+                        onAmountFocused = { amountFocusRequested = true },
+                    )
                 }
             }
         }
     }
 }
+
+/** The form of [tab], kept in the screen's store under the tab's own key. */
+@Composable
+private fun sendFormViewModel(
+    wallet: Wallet,
+    tab: SendTab,
+    purpose: SendV2Page.Purpose,
+    sendViewModel: SendViewModel,
+): SendFormViewModel = viewModel(
+    key = "SendForm.$tab",
+    factory = SendFormViewModel.Factory(wallet, tab, purpose, sendViewModel.chainSettingsFlow, sendViewModel.sharedInput),
+)
 
 /** One send form: what a tab types, and the confirmation it proceeds to. */
 @Composable
@@ -209,14 +184,12 @@ private fun ColumnScope.SendFormTab(
     navigation: HSNavigation,
     viewModel: SendFormViewModel,
     isPrivateSend: Boolean,
-    keyboardInsets: WindowInsets,
     sendEntryPointDestId: KClass<out HSPage>,
     focusAmount: Boolean,
     onAmountFocused: () -> Unit,
 ) {
     val uiState = viewModel.uiState
     val wallet = viewModel.wallet
-    val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
 
@@ -258,22 +231,16 @@ private fun ColumnScope.SendFormTab(
             navigation.slideFromRight(page)
         }
     }
-    val confirmRiskyAddress = navigation.slideFromBottomForResult<AddressRiskySheet.Result>(
-        {
-            AddressRiskySheet(
-                AddressRiskySheet.Input(
-                    alertText = Translator.getString(R.string.Send_RiskyAddress_AlertText)
-                )
-            )
-        }
-    ) {
-        proceed()
-    }
-
     val openAddress = navigation.slideFromBottomForResult<SendAddressPage.Result>(
         { SendAddressPage(wallet.token, uiState.address?.hex) }
     ) {
         viewModel.onSelectRecipient(SendRecipient(it.address, it.risky, it.owner))
+    }
+
+    val confirmRiskyAddress = navigation.slideFromBottomForResult<AddressRiskySheet.Result>(
+        { AddressRiskySheet }
+    ) {
+        if (it.canContinue) proceed() else openAddress()
     }
 
         val buttonTitle = when (val step = uiState.step) {
@@ -300,152 +267,136 @@ private fun ColumnScope.SendFormTab(
 
             SendStep.Proceed -> stringResource(R.string.Button_Next)
         }
-        // The action button lies over the end of the scrolled content and its container
-        // has no background, so the content shows through around the button.
-        var actionButtonHeight by remember { mutableIntStateOf(0) }
-        val density = LocalDensity.current
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            BringIntoViewAboveBottomOverlay(coveredHeight = { actionButtonHeight }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    val step = uiState.step
-                    AvailableBalanceRow(
-                        balanceToken = wallet.token,
-                        availableBalance = uiState.availableBalance,
-                        disabledPercents = uiState.disabledPercents,
-                        percentTestTag = TestTags::sendPercent,
-                        onPercentClick = {
-                            focusManager.clearFocus()
-                            viewModel.onEnterAmountPercentage(it)
-                        },
-                        onClearClick = {
-                            viewModel.onEnterAmount(null)
-                        },
-                        showClear = uiState.amount != null,
-                        clearTestTag = TestTags.SEND_CLEAR,
-                    )
-                    Box {
-                        Column {
-                            TokenAmountInput(
-                                token = wallet.token,
-                                amount = uiState.amount,
-                                fiatAmount = uiState.fiatAmount,
-                                fiatAmountInputEnabled = uiState.fiatAmountInputEnabled,
-                                currency = uiState.currency,
-                                focusRequester = focusRequester,
-                                onValueChange = viewModel::onEnterAmount,
-                                onFiatValueChange = viewModel::onEnterFiatAmount,
-                                amountExceedsBalance = step is SendStep.Error && step.error == SwapError.InsufficientBalanceFrom,
-                                onTokenClick = null,
-                                amountInputModifier = Modifier.testTag(TestTags.SEND_AMOUNT_INPUT),
-                            )
-                            if (!uiState.hideAddress) {
-                                AddressRow(
-                                    address = uiState.address,
-                                    owner = uiState.addressOwner,
-                                    onClick = openAddress,
-                                    risky = uiState.riskyAddress
-                                )
-                            }
-                        }
-                        if (!uiState.hideAddress) {
-                            SectionArrow()
-                        }
-                    }
-                    // Neither the chain's own field nor a memo can travel with a private send
-                    // deposit (its memo slot belongs to the provider's identifier), so they
-                    // are not offered on that tab.
-                    val extraInput = uiState.extraInput?.takeIf { !isPrivateSend }
-                    val memoSupport = uiState.memoSupport?.takeIf { !isPrivateSend }
-                    if (extraInput != null) {
-                        val error = uiState.extraInputError
-                        SendInputCell(
-                            value = uiState.extraInputValue,
-                            hint = extraInput.title,
-                            enabled = extraInput.fixedValue == null,
-                            keyboardType = extraInput.keyboardType,
-                            maxLength = extraInput.maxLength,
-                            caption = error ?: extraInput.info,
-                            captionColor = when {
-                                error != null -> ComposeAppTheme.colors.lucian
-                                extraInput.required -> ComposeAppTheme.colors.jacob
-                                else -> ComposeAppTheme.colors.grey
-                            },
-                            onValueChange = viewModel::onEnterExtraInput,
-                        )
-                        if (memoSupport != null) {
-                            VSpacer(8.dp)
-                            HsDivider(modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                    if (memoSupport != null) {
-                        HSMemoInput(
-                            maxBytes = memoSupport.maxBytes,
-                            memo = uiState.memo,
-                            visibility = memoSupport.visibility,
-                            onValueChange = viewModel::onEnterMemo,
-                        )
-                    }
-                    // Lets the last of the content scroll clear of the button
-                    VSpacer(height = with(density) { actionButtonHeight.toDp() })
-                }
-            }
-
             Column(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { actionButtonHeight = it.height }
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
-                if (isPrivateSend) {
-                    HiddenWithKeyboard(keyboardInsets) {
-                        InfoCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            title = stringResource(R.string.PrivateSend_Toggle_Title),
-                            text = stringResource(R.string.PrivateSend_Tab_Description)
+                val step = uiState.step
+                AvailableBalanceRow(
+                    balanceToken = wallet.token,
+                    availableBalance = uiState.availableBalance,
+                    disabledPercents = uiState.disabledPercents,
+                    percentTestTag = TestTags::sendPercent,
+                    onPercentClick = {
+                        focusManager.clearFocus()
+                        viewModel.onEnterAmountPercentage(it)
+                    },
+                    onClearClick = {
+                        viewModel.onEnterAmount(null)
+                    },
+                    showClear = uiState.amount != null,
+                    clearTestTag = TestTags.SEND_CLEAR,
+                )
+                Box {
+                    Column {
+                        TokenAmountInput(
+                            token = wallet.token,
+                            amount = uiState.amount,
+                            fiatAmount = uiState.fiatAmount,
+                            fiatAmountInputEnabled = uiState.fiatAmountInputEnabled,
+                            currency = uiState.currency,
+                            focusRequester = focusRequester,
+                            onValueChange = viewModel::onEnterAmount,
+                            onFiatValueChange = viewModel::onEnterFiatAmount,
+                            amountExceedsBalance = step is SendStep.Error && step.error == SwapError.InsufficientBalanceFrom,
+                            onTokenClick = null,
+                            amountInputModifier = Modifier.testTag(TestTags.SEND_AMOUNT_INPUT),
                         )
+                        if (!uiState.hideAddress) {
+                            AddressRow(
+                                address = uiState.address,
+                                owner = uiState.addressOwner,
+                                onClick = openAddress,
+                                risky = uiState.riskyAddress
+                            )
+                        }
+                    }
+                    if (!uiState.hideAddress) {
+                        SectionArrow()
                     }
                 }
-                ButtonsGroupVertical {
-                    val step = uiState.step
-                    if (step is SendStep.ActionRequired) {
-                        val action = step.action
-                        val executor = action.executor(navigation, viewModel::onActionCompleted)
+                // Neither the chain's own field nor a memo can travel with a private send
+                // deposit (its memo slot belongs to the provider's identifier), so they
+                // are not offered on that tab.
+                val extraInput = uiState.extraInput?.takeIf { !isPrivateSend }
+                val memoSupport = uiState.memoSupport?.takeIf { !isPrivateSend }
+                if (extraInput != null) {
+                    val error = uiState.extraInputError
+                    SendInputCell(
+                        value = uiState.extraInputValue,
+                        hint = extraInput.title,
+                        enabled = extraInput.fixedValue == null,
+                        keyboardType = extraInput.keyboardType,
+                        maxLength = extraInput.maxLength,
+                        caption = error ?: extraInput.info,
+                        captionColor = when {
+                            error != null -> ComposeAppTheme.colors.lucian
+                            extraInput.required -> ComposeAppTheme.colors.jacob
+                            else -> ComposeAppTheme.colors.grey
+                        },
+                        onValueChange = viewModel::onEnterExtraInput,
+                    )
+                    if (memoSupport != null) {
+                        VSpacer(8.dp)
+                        HsDivider(modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                if (memoSupport != null) {
+                    HSMemoInput(
+                        maxBytes = memoSupport.maxBytes,
+                        memo = uiState.memo,
+                        visibility = memoSupport.visibility,
+                        onValueChange = viewModel::onEnterMemo,
+                    )
+                }
+            }
+            if (isPrivateSend) {
+                HiddenWithKeyboard {
+                    InfoCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        title = stringResource(R.string.PrivateSend_Toggle_Title),
+                        text = stringResource(R.string.PrivateSend_Tab_Description)
+                    )
+                }
+            }
+            ButtonsGroupVertical {
+                val step = uiState.step
+                if (step is SendStep.ActionRequired) {
+                    val action = step.action
+                    val executor = action.executor(navigation, viewModel::onActionCompleted)
 
-                        HSButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag(TestTags.SEND_ACTION),
-                            variant = ButtonVariant.Secondary,
-                            title = buttonTitle,
-                            loadingIndicator = action.inProgress,
-                            enabled = !action.inProgress,
-                        ) {
-                            keyboardController?.hide()
-                            executor()
-                        }
-                    } else {
-                        HSButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag(TestTags.SEND_NEXT),
-                            title = buttonTitle,
-                            enabled = step is SendStep.Proceed,
-                        ) {
-                            if (uiState.riskyAddress) {
-                                keyboardController?.hide()
-                                confirmRiskyAddress()
-                            } else {
-                                proceed()
-                            }
+                    HSButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(TestTags.SEND_ACTION),
+                        variant = ButtonVariant.Secondary,
+                        title = buttonTitle,
+                        loadingIndicator = action.inProgress,
+                        enabled = !action.inProgress,
+                    ) {
+                        executor()
+                    }
+                } else {
+                    HSButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(TestTags.SEND_NEXT),
+                        title = buttonTitle,
+                        enabled = step is SendStep.Proceed,
+                    ) {
+                        if (uiState.riskyAddress) {
+                            confirmRiskyAddress()
+                        } else {
+                            proceed()
                         }
                     }
                 }
@@ -482,12 +433,7 @@ private fun SendTab.tabItem() = when (this) {
     SendTab.Private -> HSFolderTab(
         title = stringResource(R.string.Send_Tab_Private),
         modifier = Modifier.testTag(TestTags.sendTab("private")),
-        icon = painterResource(R.drawable.fraud_24),
-    )
-
-    SendTab.CrossPay -> HSFolderTab(
-        title = stringResource(R.string.Send_Tab_CrossPay),
-        modifier = Modifier.testTag(TestTags.sendTab("crosspay")),
+        icon = painterResource(R.drawable.private_send_24),
     )
 }
 
@@ -541,7 +487,8 @@ internal fun AddressRow(
     address: Address?,
     onClick: () -> Unit,
     owner: AddressOwner?,
-    risky: Boolean
+    risky: Boolean,
+    testTag: String = TestTags.SEND_RECIPIENT_ROW,
 ) {
     val name = owner?.name ?: address?.domain
     BoxBordered(bottom = true) {
@@ -549,7 +496,7 @@ internal fun AddressRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(89.dp)
-                .testTag(TestTags.SEND_RECIPIENT_ROW)
+                .testTag(testTag)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

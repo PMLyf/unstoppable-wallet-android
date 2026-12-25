@@ -98,6 +98,8 @@ object TestTags {
     const val TOKEN_SWAP = "token_swap"
     // "View my Address" on the sheet a new, unactivated Tron wallet shows over the token screen
     const val TOKEN_TRON_VIEW_ADDRESS = "token_tron_view_address"
+    // Zcash: the funds at the wallet's post-quantum transparent address, as a line of the page
+    const val TOKEN_POST_QUANTUM = "token_post_quantum"
 
     const val RECEIVE_ADDRESS = "receive_address"
     const val RECEIVE_NETWORK = "receive_network"
@@ -106,16 +108,29 @@ object TestTags {
     const val RECEIVE_SET_AMOUNT = "receive_set_amount"
     const val RECEIVE_SHARE = "receive_share"
     const val RECEIVE_COPY = "receive_copy"
+    // The warning above the address, for the address kinds that carry one
+    const val RECEIVE_ALERT = "receive_alert"
+
+    // The rows of the Zcash address-type choice that Receive opens: shielded, transparent, pq_transparent
+    fun zcashAddressTypeSelect(kind: String) = "zcash_address_type_select_$kind"
 
     // The floating search bar shared by list screens; a screen has at most one
     const val SEARCH_BAR = "search_bar"
 
     fun manageCoin(coinCode: String, blockchainUid: String) = "manage_coin_${coinCode}_$blockchainUid"
+    fun manageCoinsInfo(coinCode: String, blockchainUid: String) = "manage_coins_info_${coinCode}_$blockchainUid"
     // A blockchain's tab, by its uid; `all` for the tab that shows every blockchain
     fun manageTab(blockchainUid: String) = "manage_tab_$blockchainUid"
+    const val MANAGE_COINS_ADD_TOKEN = "manage_coins_add_token"
     fun tokenSelectTab(blockchainUid: String) = "token_select_tab_$blockchainUid"
 
     fun marketTab(name: String) = "market_tab_${name.lowercase()}"
+    const val MARKET_SEARCH = "market_search"
+    const val MARKET_SEARCH_FILTERS = "market_search_filters"
+    const val MARKET_SEARCH_FAVORITE = "market_search_favorite"
+    fun marketSearchRecent(coinUid: String) = "market_search_recent_$coinUid"
+    fun marketSearchPopular(coinUid: String) = "market_search_popular_$coinUid"
+    fun marketSearchCoin(coinUid: String) = "market_search_coin_$coinUid"
     fun etfTab(key: String) = "etf_tab_$key"
     fun faqTab(index: Int) = "faq_tab_$index"
     const val USED_ADDRESSES_TAB_RECEIVE = "used_addresses_tab_receive"
@@ -124,20 +139,29 @@ object TestTags {
     const val DETECTORS_TAB_GENERAL = "detectors_tab_general"
 
     const val SEND_AMOUNT_INPUT = "send_amount_input"
-    // tab: standard, private, crosspay
+    // tab: standard, private
     fun sendTab(tab: String) = "send_tab_$tab"
     // percent: 25, 50, 75 or 100 (the MAX button)
     fun sendPercent(percent: Int) = "send_percent_$percent"
     const val SEND_CLEAR = "send_clear"
+    const val SEND_SETTINGS = "send_settings"
     const val SEND_SETTINGS_UTXOS = "send_settings_utxos"
     const val SEND_SETTINGS_INPUTS_OUTPUTS = "send_settings_inputs_outputs"
     const val SEND_SETTINGS_TIME_LOCK = "send_settings_time_lock"
     const val SEND_RECIPIENT_ROW = "send_recipient_row"
     const val SEND_NEXT = "send_next"
     const val SEND_ACTION = "send_action"
-    // The CrossPay tab's "You will pay" row, which opens the token list, and the value it shows
+    // The swap screen's CrossPay tab. The token the recipient gets, which opens the token list
+    const val CROSSPAY_TOKEN = "crosspay_token"
+    const val CROSSPAY_AMOUNT_INPUT = "crosspay_amount_input"
+    const val CROSSPAY_CLEAR = "crosspay_clear"
+    const val CROSSPAY_RECIPIENT = "crosspay_recipient"
+    // The "You will pay" row, which opens the token list, and the value it shows
     const val CROSSPAY_PAY_WITH = "crosspay_pay_with"
     const val CROSSPAY_PAY_AMOUNT = "crosspay_pay_amount"
+    const val CROSSPAY_NEXT = "crosspay_next"
+    // Replaces crosspay_next while the paying token needs a step first, such as shielding
+    const val CROSSPAY_ACTION = "crosspay_action"
 
     // The address entry page is shared by send, swap recipient and other flows
     const val ENTER_ADDRESS_INPUT = "enter_address_input"
@@ -152,6 +176,8 @@ object TestTags {
     fun enterAddressContact(index: Int) = "enter_address_contact_$index"
     fun enterAddressWallet(index: Int) = "enter_address_wallet_$index"
     fun enterAddressCheck(type: String) = "enter_address_check_$type"
+    const val ADDRESS_RISKY_CHANGE = "address_risky_change"
+    const val ADDRESS_RISKY_CONTINUE = "address_risky_continue"
 
     const val CONFIRM_AMOUNT = "confirm_amount"
     const val CONFIRM_RECIPIENT = "confirm_recipient"
@@ -164,7 +190,6 @@ object TestTags {
     const val ACTIVITY_TAB_TRANSFER = "activity_tab_transfer"
     const val ACTIVITY_TAB_SWAP = "activity_tab_swap"
     const val ACTIVITY_TAB_PRIVATE_SEND = "activity_tab_private_send"
-    const val ACTIVITY_TAB_CROSS_PAY = "activity_tab_cross_pay"
     const val ACTIVITY_EMPTY = "activity_empty"
 
     // The record uid is the transaction hash on most chains. Bitcoin-family
@@ -192,6 +217,7 @@ object TestTags {
     const val SWAP_PRICE = "swap_price"
     const val SWAP_TAB_STANDARD = "swap_tab_standard"
     const val SWAP_TAB_SPLIT = "swap_tab_split"
+    const val SWAP_TAB_CROSSPAY = "swap_tab_crosspay"
     // The fiat lines; each reads "$ n/a" while its token has no fiat rate
     const val SWAP_FIAT_AMOUNT_IN = "swap_fiat_amount_in"
     const val SWAP_FIAT_AMOUNT_OUT = "swap_fiat_amount_out"
@@ -273,6 +299,12 @@ object TestTags {
     const val SECURITY_PASSCODE = "security_passcode"
     const val SECURITY_BIOMETRICS = "security_biometrics"
     const val SECURITY_BALANCE_AUTO_HIDE = "security_balance_auto_hide"
+    const val SECURITY_SECURE_SEND = "security_secure_send"
+    const val SECURITY_SCAM_PROTECTION = "security_scam_protection"
+    const val SECURITY_SWAP_PROTECTION = "security_swap_protection"
+    const val SECURITY_ROBBERY_PROTECTION_ADD = "security_robbery_protection_add"
+    const val SECURITY_ROBBERY_PROTECTION_EDIT = "security_robbery_protection_edit"
+    const val SECURITY_ROBBERY_PROTECTION_DISABLE = "security_robbery_protection_disable"
     const val SECURITY_AUTOLOCK = "security_autolock"
     // The dropdown button inside the row above; it opens the same list
     const val SECURITY_AUTOLOCK_VALUE = "security_autolock_value"
@@ -334,6 +366,73 @@ object TestTags {
     const val CONTACT_ADDRESS_BLOCKCHAIN = "contact_address_blockchain"
 
     const val CONTACTS_ADD = "contacts_add"
+    const val CONTACTS_SETTINGS = "contacts_settings"
+
+    const val MONERO_ACCOUNTS_ADD = "monero_accounts_add"
+    fun moneroAccountRename(index: Int) = "monero_account_rename_$index"
+
+    const val WC_REQUEST_FEE_INFO = "wc_request_fee_info"
+
+    const val DAPP_CONNECTION_INFO = "dapp_connection_info"
+    fun dappConnectionDisconnect(host: String) = "dapp_connection_disconnect_$host"
+
+    const val FEE_SETTINGS_TIPS_INPUT = "fee_settings_tips_input"
+    const val FEE_SETTINGS_TIPS_MINUS = "fee_settings_tips_minus"
+    const val FEE_SETTINGS_TIPS_PLUS = "fee_settings_tips_plus"
+
+    const val NONCE_INPUT = "nonce_input"
+    const val NONCE_MINUS = "nonce_minus"
+    const val NONCE_PLUS = "nonce_plus"
+
+    const val PRIVACY_SHARE_UI_DATA = "privacy_share_ui_data"
+
+    const val MARKET_FAVORITES_EDIT = "market_favorites_edit"
+    fun marketFavoritesMoveUp(coinUid: String) = "market_favorites_move_up_$coinUid"
+
+    // THORChain node bonding. A node is picked by its address: names are the operator's to change.
+    const val TOKEN_BONDED = "token_bonded"
+
+    const val THORCHAIN_BONDS_TOTAL = "thorchain_bonds_total"
+    const val THORCHAIN_BONDS_EARNED = "thorchain_bonds_earned"
+    const val THORCHAIN_BONDS_NEXT_REWARD = "thorchain_bonds_next_reward"
+    fun thorchainBondsNode(nodeAddress: String) = "thorchain_bonds_node_$nodeAddress"
+    fun thorchainBondsNodeHide(nodeAddress: String) = "thorchain_bonds_node_hide_$nodeAddress"
+    const val THORCHAIN_BONDS_SHOW_HIDDEN = "thorchain_bonds_show_hidden"
+    fun thorchainBondsRequest(nodeAddress: String) = "thorchain_bonds_request_$nodeAddress"
+    const val THORCHAIN_BONDS_FIND_NODE = "thorchain_bonds_find_node"
+    const val THORCHAIN_BONDS_ENTER_NODE = "thorchain_bonds_enter_node"
+    const val THORCHAIN_BONDS_SHEET_BOND_MORE = "thorchain_bonds_sheet_bond_more"
+    const val THORCHAIN_BONDS_SHEET_UNBOND = "thorchain_bonds_sheet_unbond"
+
+    fun thorchainBondNodesItem(nodeAddress: String) = "thorchain_bond_nodes_item_$nodeAddress"
+
+    const val THORCHAIN_BOND_NODE_COPY_ADDRESS = "thorchain_bond_node_copy_address"
+    const val THORCHAIN_BOND_NODE_STATUS = "thorchain_bond_node_status"
+    const val THORCHAIN_BOND_NODE_OPERATOR_FEE = "thorchain_bond_node_operator_fee"
+    const val THORCHAIN_BOND_NODE_MIN_BOND = "thorchain_bond_node_min_bond"
+    const val THORCHAIN_BOND_NODE_TOTAL_BOND = "thorchain_bond_node_total_bond"
+    const val THORCHAIN_BOND_NODE_TARGET_BOND = "thorchain_bond_node_target_bond"
+    const val THORCHAIN_BOND_NODE_PROFILE = "thorchain_bond_node_profile"
+    const val THORCHAIN_BOND_NODE_BOND = "thorchain_bond_node_bond"
+    const val THORCHAIN_BOND_NODE_REQUEST = "thorchain_bond_node_request"
+    const val THORCHAIN_BOND_NODE_REQUEST_PENDING = "thorchain_bond_node_request_pending"
+
+    const val THORCHAIN_BOND_FORM_AMOUNT_INPUT = "thorchain_bond_form_amount_input"
+    fun thorchainBondFormPercent(percent: Int) = "thorchain_bond_form_percent_$percent"
+    const val THORCHAIN_BOND_FORM_CLEAR = "thorchain_bond_form_clear"
+    const val THORCHAIN_BOND_FORM_NODE = "thorchain_bond_form_node"
+    const val THORCHAIN_BOND_FORM_NODE_STATUS = "thorchain_bond_form_node_status"
+    const val THORCHAIN_BOND_FORM_OPERATOR_FEE = "thorchain_bond_form_operator_fee"
+    const val THORCHAIN_BOND_FORM_ERROR = "thorchain_bond_form_error"
+    const val THORCHAIN_BOND_FORM_NEXT = "thorchain_bond_form_next"
+
+    const val THORCHAIN_WHITELIST_REQUEST_AMOUNT_INPUT = "thorchain_whitelist_request_amount_input"
+    fun thorchainWhitelistRequestPercent(percent: Int) = "thorchain_whitelist_request_percent_$percent"
+    const val THORCHAIN_WHITELIST_REQUEST_CLEAR = "thorchain_whitelist_request_clear"
+    const val THORCHAIN_WHITELIST_REQUEST_MIN_BOND = "thorchain_whitelist_request_min_bond"
+    const val THORCHAIN_WHITELIST_REQUEST_ERROR = "thorchain_whitelist_request_error"
+    const val THORCHAIN_WHITELIST_REQUEST_WARNING = "thorchain_whitelist_request_warning"
+    const val THORCHAIN_WHITELIST_REQUEST_NEXT = "thorchain_whitelist_request_next"
 }
 
 // Read once; previews have no App, so they get false

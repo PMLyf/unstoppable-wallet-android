@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.entities.transactionrecords.evm.TransferEv
 import io.horizontalsystems.walletkit.entities.transactionrecords.evm.UnknownSwapTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.monero.MoneroIncomingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.monero.MoneroOutgoingTransactionRecord
+import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainBondTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainIncomingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainOutgoingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.solana.SolanaIncomingTransactionRecord
@@ -109,8 +110,13 @@ class TransactionViewItemFactory(
 
         when (item.kind) {
             SwapRecordKind.Swap,
-            SwapRecordKind.PrivateSwap -> {
-                type = if (item.kind == SwapRecordKind.Swap) TransactionViewItem.Type.Swap else TransactionViewItem.Type.PrivateSwap
+            SwapRecordKind.SplitSwap,
+            SwapRecordKind.CrossPay -> {
+                type = when (item.kind) {
+                    SwapRecordKind.SplitSwap -> TransactionViewItem.Type.SplitSwap
+                    SwapRecordKind.CrossPay -> TransactionViewItem.Type.CrossPay
+                    else -> TransactionViewItem.Type.Swap
+                }
                 title = TransactionViewItem.Title.Pair(titleIn, titleOut)
                 completedSubtitle = Translator.getString(R.string.Transactions_Swap)
                 // Bought for someone else, the amount is not the user's: grey, as for an on-chain swap.
@@ -126,15 +132,6 @@ class TransactionViewItemFactory(
                 completedSubtitle = recipient
                 primaryValue = ColoredValue("-$amountIn", ColorName.Leah)
                 secondaryValue = item.fiatIn?.let { ColoredValue(getCurrencyString(it), ColorName.Grey) }
-            }
-
-            SwapRecordKind.CrossPay -> {
-                type = TransactionViewItem.Type.CrossPay
-                title = TransactionViewItem.Title.Pair(titleIn, titleOut)
-                completedSubtitle = recipient
-                // What the recipient was paid, then what it cost.
-                primaryValue = ColoredValue("-${amountOut ?: amountIn}", ColorName.Leah)
-                secondaryValue = amountOut?.let { ColoredValue(amountIn, ColorName.Grey) }
             }
         }
 
@@ -651,6 +648,38 @@ class TransactionViewItemFactory(
                 spam = record.spam
             )
 
+            is ThorchainBondTransactionRecord -> {
+                val type: TransactionViewItem.Type
+                val completedSubtitle: String
+                when (record.direction) {
+                    ThorchainBondTransactionRecord.Direction.Bond -> {
+                        type = TransactionViewItem.Type.Bond
+                        completedSubtitle = Translator.getString(R.string.Transactions_Bonded)
+                    }
+
+                    ThorchainBondTransactionRecord.Direction.Unbond -> {
+                        type = TransactionViewItem.Type.Unbond
+                        // returned to another provider: said so, as the amount is not this wallet's
+                        completedSubtitle = record.recipient
+                            ?.let { Translator.getString(R.string.Transactions_To, mapped(it, record.source.blockchain.type)) }
+                            ?: Translator.getString(R.string.Transactions_Unbonded)
+                    }
+                }
+                // neutral, unsigned: bonded RUNE moves between spendable and bonded, and
+                // stays in the wallet's total either way
+                viewItem(
+                    uid = record.uid,
+                    type = type,
+                    state = state,
+                    title = coinTitle(record.value),
+                    completedSubtitle = completedSubtitle,
+                    primaryValue = ColoredValue(getCoinString(record.value, true), ColorName.Leah),
+                    secondaryValue = currencyValue?.let { getColoredValue(it, ColorName.Grey) },
+                    timestamp = record.timestamp,
+                    spam = record.spam
+                )
+            }
+
             is ThorchainIncomingTransactionRecord -> createViewItemFromIncoming(
                 uid = record.uid,
                 value = record.value,
@@ -672,7 +701,15 @@ class TransactionViewItemFactory(
                 currencyValue = currencyValue,
                 state = state,
                 spam = record.spam
-            )
+            ).let {
+                // what the transfer was for says more than the address it went to; a pending
+                // or failed row keeps its state text
+                if (record.whitelistRequest && it.type.stateText(state) == null) {
+                    it.copy(subtitle = Translator.getString(R.string.Transactions_WhitelistRequest))
+                } else {
+                    it
+                }
+            }
 
             is ZanoIncomingTransactionRecord -> createViewItemFromIncoming(
                 uid = record.uid,

@@ -37,6 +37,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.TextImportantWarning
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.marketkit.models.Blockchain
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
@@ -79,6 +80,18 @@ private fun BtcBlockchainSettingsScreen(
                 onClick = navigation::removeLastOrNull
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp)
+                        .fillMaxWidth(),
+                    title = stringResource(R.string.Button_Save),
+                    enabled = viewModel.saveButtonEnabled,
+                    onClick = { viewModel.onSaveClick() }
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -94,18 +107,7 @@ private fun BtcBlockchainSettingsScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     text = stringResource(R.string.BtcBlockchainSettings_RestoreSourceChangeWarning)
                 )
-                Spacer(Modifier.height(32.dp))
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp)
-                        .fillMaxWidth(),
-                    title = stringResource(R.string.Button_Save),
-                    enabled = viewModel.saveButtonEnabled,
-                    onClick = { viewModel.onSaveClick() }
-                )
+                BottomBarShadeSpace()
             }
         }
     }

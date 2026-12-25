@@ -26,6 +26,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.HeaderText
 import io.horizontalsystems.walletkit.ui.compose.components.InfoText
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 
 @Composable
@@ -53,7 +54,21 @@ fun RsiSettingsScreen(navigation: HSNavigation, indicatorSetting: ChartIndicator
                     viewModel.reset()
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp),
+                    title = stringResource(R.string.SwapSettings_Apply),
+                    onClick = {
+                        viewModel.save()
+                    },
+                    enabled = uiState.applyEnabled
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -81,19 +96,7 @@ fun RsiSettingsScreen(navigation: HSNavigation, indicatorSetting: ChartIndicator
                         viewModel.onEnterPeriod(it)
                     }
                 )
-                VSpacer(32.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp),
-                    title = stringResource(R.string.SwapSettings_Apply),
-                    onClick = {
-                        viewModel.save()
-                    },
-                    enabled = uiState.applyEnabled
-                )
+                BottomBarShadeSpace()
             }
         }
     }

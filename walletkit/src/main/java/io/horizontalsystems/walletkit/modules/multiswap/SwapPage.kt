@@ -18,13 +18,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import io.horizontalsystems.walletkit.modules.multiswap.ui.riskLevelColor
@@ -59,7 +56,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -111,7 +107,6 @@ import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
 import io.horizontalsystems.walletkit.uiv3.components.AlertType
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.HiddenWithKeyboard
-import io.horizontalsystems.walletkit.uiv3.components.rememberTabContentImeInsets
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellRightInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellSecondary
@@ -122,15 +117,13 @@ import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.bottombars.ButtonsGroupVertical
 import io.horizontalsystems.walletkit.uiv3.components.controls.AvailableBalanceRow
 import io.horizontalsystems.walletkit.uiv3.components.controls.FiatUnavailable
-import kotlinx.coroutines.flow.first
 import io.horizontalsystems.walletkit.helpers.HudHelper
+import io.horizontalsystems.walletkit.modules.crosspay.CrossPayTabBody
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 import java.net.UnknownHostException
-import kotlin.time.Duration.Companion.milliseconds
 
 @Serializable
 data class SwapPage(val input: Input? = null) : HSPage() {
@@ -149,10 +142,14 @@ data class SwapPage(val input: Input? = null) : HSPage() {
     data class Input(val tokenIn: Token? = null, val tokenOut: Token? = null)
 }
 
-/** What a tab of the swap screen offers: one output, or a Private split between several addresses. */
+/**
+ * What a tab of the swap screen offers: one output, a split between several addresses,
+ * or a payment of an exact amount to someone else, paid with another token.
+ */
 enum class SwapTab {
     Standard,
     Split,
+    CrossPay,
 }
 
 @Composable
@@ -183,7 +180,12 @@ fun SwapScreen(
                     HSFolderTab(
                         title = stringResource(R.string.Swap_Tab_Split),
                         modifier = Modifier.testTag(TestTags.SWAP_TAB_SPLIT),
-                        icon = painterResource(R.drawable.doublesend_24),
+                        icon = painterResource(R.drawable.split_filled_24),
+                    ),
+                    HSFolderTab(
+                        title = stringResource(R.string.Swap_Tab_CrossPay),
+                        modifier = Modifier.testTag(TestTags.SWAP_TAB_CROSSPAY),
+                        icon = painterResource(R.drawable.cross_filled_24),
                     ),
                 ),
                 selectedIndex = selectedTab.ordinal,
@@ -203,16 +205,25 @@ fun SwapScreen(
                     .fillMaxWidth()
                     .weight(1f),
             ) { tab ->
-                SwapTabScreen(
-                    navigation = navigation,
-                    parentScreenContentKey = parentScreenContentKey,
-                    tokenIn = tokenIn,
-                    tokenOut = tokenOut,
-                    split = tab == SwapTab.Split,
-                    closeAfterSwap = closeAfterSwap,
-                    autofocus = autofocus && tab == SwapTab.Standard,
-                    leaving = tab != selectedTab,
-                )
+                if (tab == SwapTab.CrossPay) {
+                    CrossPayTabBody(
+                        navigation = navigation,
+                        tokenIn = tokenIn,
+                        tokenOut = tokenOut,
+                        closeAfterPayment = closeAfterSwap,
+                    )
+                } else {
+                    SwapTabScreen(
+                        navigation = navigation,
+                        parentScreenContentKey = parentScreenContentKey,
+                        tokenIn = tokenIn,
+                        tokenOut = tokenOut,
+                        split = tab == SwapTab.Split,
+                        closeAfterSwap = closeAfterSwap,
+                        autofocus = autofocus && tab == SwapTab.Standard,
+                        leaving = tab != selectedTab,
+                    )
+                }
             }
         }
     }
@@ -231,7 +242,7 @@ private fun SwapTabScreen(
     autofocus: Boolean,
     leaving: Boolean,
 ) {
-    val swapViewModelKey = if (split) SwapViewModel.PRIVATE_VIEW_MODEL_KEY else null
+    val swapViewModelKey = if (split) SwapViewModel.SPLIT_VIEW_MODEL_KEY else null
     val viewModel = viewModel<SwapViewModel>(
         key = swapViewModelKey,
         factory = SwapViewModel.Factory(tokenIn, tokenOut, split = split)
@@ -470,7 +481,6 @@ private fun SwapTabScreen(
         onResume = viewModel::onResume,
         onPause = viewModel::onPause,
         autofocus = autofocus,
-        leaving = leaving,
     )
 }
 
@@ -494,10 +504,7 @@ private fun SwapScreenInner(
     onResume: () -> Unit,
     onPause: () -> Unit,
     autofocus: Boolean,
-    leaving: Boolean,
 ) {
-    val keyboardInsets = rememberTabContentImeInsets(leaving)
-
     LifecycleResumeEffect(Unit) {
         onResume.invoke()
         onPauseOrDispose {
@@ -508,18 +515,10 @@ private fun SwapScreenInner(
     val quote = uiState.quote
 
     val focusManager = LocalFocusManager.current
-    val coroutineScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val imeInsets = WindowInsets.ime
 
-    val navigateAfterKeyboardClosed: (() -> Unit) -> Unit = { action ->
+    val clearFocusAndNavigate: (() -> Unit) -> Unit = { action ->
         focusManager.clearFocus()
-        coroutineScope.launch {
-            withTimeoutOrNull(500.milliseconds) {
-                snapshotFlow { imeInsets.getBottom(density) }.first { it == 0 }
-            }
-            action()
-        }
+        action()
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -537,11 +536,16 @@ private fun SwapScreenInner(
             }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ComposeAppTheme.colors.lawrence)
+        ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(ComposeAppTheme.colors.lawrence)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
                 SwapInput(
                     amountIn = uiState.amountIn,
@@ -557,10 +561,10 @@ private fun SwapScreenInner(
                     onValueChange = onEnterAmount,
                     onFiatValueChange = onEnterFiatAmount,
                     onClickCoinFrom = {
-                        navigateAfterKeyboardClosed(onClickCoinFrom)
+                        clearFocusAndNavigate(onClickCoinFrom)
                     },
                     onClickCoinTo = {
-                        navigateAfterKeyboardClosed(onClickCoinTo)
+                        clearFocusAndNavigate(onClickCoinTo)
                     },
                     tokenIn = uiState.tokenIn,
                     tokenOut = uiState.tokenOut,
@@ -577,76 +581,49 @@ private fun SwapScreenInner(
                         onEnterAmount(null)
                     }
                 )
-                // The action button lies over the end of the scrolled content and its container
-                // has no background, so the content shows through around the button.
-                var actionButtonHeight by remember { mutableIntStateOf(0) }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .windowInsetsPadding(keyboardInsets)
-                ) {
-                    Column(
+                var showRegularPrice by remember(uiState.initialShowRegularPrice, uiState.tokenIn, uiState.tokenOut) {
+                    mutableStateOf(uiState.initialShowRegularPrice)
+                }
+
+                if (quote != null) {
+                    ProviderCellInfo(
+                        quote = quote,
+                        showRegularPrice = showRegularPrice,
+                        onClickPrice = {
+                            showRegularPrice = !showRegularPrice
+                        },
+                        onClickProvider = {
+                            clearFocusAndNavigate(onClickProvider)
+                        },
+                    )
+                }
+
+                if (quote == null && uiState.suggestedPath != null) {
+                    VSpacer(height = 16.dp)
+                    SwapSuggestedPathCard(
+                        path = uiState.suggestedPath,
                         modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        var showRegularPrice by remember(uiState.initialShowRegularPrice, uiState.tokenIn, uiState.tokenOut) {
-                            mutableStateOf(uiState.initialShowRegularPrice)
-                        }
-
-                        if (quote != null) {
-                            ProviderCellInfo(
-                                quote = quote,
-                                showRegularPrice = showRegularPrice,
-                                onClickPrice = {
-                                    showRegularPrice = !showRegularPrice
-                                },
-                                onClickProvider = {
-                                    navigateAfterKeyboardClosed(onClickProvider)
-                                },
-                            )
-                        }
-
-                        if (quote == null && uiState.suggestedPath != null) {
-                            VSpacer(height = 16.dp)
-                            SwapSuggestedPathCard(
-                                path = uiState.suggestedPath,
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .testTag(TestTags.SWAP_SUGGESTED_PATH),
-                                onSwapFirstHop = onSwapFirstHop,
-                            )
-                        }
-
-                        VSpacer(height = 32.dp)
-                        // Lets the last of the content scroll clear of the button
-                        VSpacer(height = with(density) { actionButtonHeight.toDp() })
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .onSizeChanged { actionButtonHeight = it.height }
-                    ) {
-                        HiddenWithKeyboard(keyboardInsets) {
-                            SwapNotices(split = uiState.split, currentStep = uiState.currentStep)
-                        }
-                        SwapActionButton(
-                            currentStep = uiState.currentStep,
-                            navigation = navigation,
-                            onActionCompleted = onActionCompleted,
-                            onActionStarted = onActionStarted,
-                            onEnableTokenIn = {
-                                focusManager.clearFocus()
-                                onEnableTokenIn()
-                            },
-                            proceedEnabled = proceedEnabled,
-                            onClickNext = onClickNext
-                        )
-                    }
+                            .padding(horizontal = 16.dp)
+                            .testTag(TestTags.SWAP_SUGGESTED_PATH),
+                        onSwapFirstHop = onSwapFirstHop,
+                    )
                 }
             }
+            HiddenWithKeyboard {
+                SwapNotices(split = uiState.split, currentStep = uiState.currentStep)
+            }
+            SwapActionButton(
+                currentStep = uiState.currentStep,
+                navigation = navigation,
+                onActionCompleted = onActionCompleted,
+                onActionStarted = onActionStarted,
+                onEnableTokenIn = {
+                    focusManager.clearFocus()
+                    onEnableTokenIn()
+                },
+                proceedEnabled = proceedEnabled,
+                onClickNext = onClickNext
+            )
         }
     }
 }

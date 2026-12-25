@@ -3,9 +3,9 @@ package io.horizontalsystems.walletkit.modules.watchaddress
 import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.controls.WalletNameInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -110,6 +109,32 @@ fun WatchAddressScreen(navigation: HSNavigation, popUpToInclusiveId: KClass<out 
     HSScaffold(
         title = stringResource(R.string.ManageAccounts_WatchAddress),
         onBack = navigation::removeLastOrNull,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                when (submitType) {
+                    is SubmitButtonType.Watch -> HSButton(
+                        title = stringResource(R.string.Button_Done),
+                        variant = ButtonVariant.Primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .testTag(TestTags.WATCH_SUBMIT),
+                        enabled = submitType.enabled,
+                        onClick = viewModel::onClickWatch,
+                    )
+                    is SubmitButtonType.Next -> HSButton(
+                        title = stringResource(R.string.Button_Next),
+                        variant = ButtonVariant.Primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .testTag(TestTags.WATCH_SUBMIT),
+                        enabled = submitType.enabled,
+                        onClick = viewModel::onClickNext,
+                    )
+                }
+            }
+        },
     ) {
         Column(
             modifier = Modifier
@@ -162,35 +187,8 @@ fun WatchAddressScreen(navigation: HSNavigation, popUpToInclusiveId: KClass<out 
                     state = uiState.viewKeyState
                 )
             }
-
-            VSpacer(72.dp)
+            BottomBarShadeSpace()
         }
 
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            ButtonsGroupWithShade {
-                when (submitType) {
-                    is SubmitButtonType.Watch -> HSButton(
-                        title = stringResource(R.string.Button_Done),
-                        variant = ButtonVariant.Primary,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .testTag(TestTags.WATCH_SUBMIT),
-                        enabled = submitType.enabled,
-                        onClick = viewModel::onClickWatch,
-                    )
-                    is SubmitButtonType.Next -> HSButton(
-                        title = stringResource(R.string.Button_Next),
-                        variant = ButtonVariant.Primary,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .testTag(TestTags.WATCH_SUBMIT),
-                        enabled = submitType.enabled,
-                        onClick = viewModel::onClickNext,
-                    )
-                }
-            }
-        }
     }
 }

@@ -55,6 +55,10 @@ interface IAppConfigProvider {
     val trongridApiKeys: List<String>
     val udnApiKey: String
     val thorchainApiKey: String
+
+    /** RUNEBond integrators API: nodes open to bond providers, whitelist requests, rewards. */
+    val runebondApiBaseUrl: String
+    val runebondApiKey: String
     val appLinksHost: String
     val fiatDecimal: Int
     val feeRateAdjustForCurrencies: List<String>
@@ -62,10 +66,6 @@ interface IAppConfigProvider {
     val donateAddresses: Map<BlockchainType, String>
     val spamCoinValueLimits: Map<String, BigDecimal>
     val spamCoinsWithoutMicroDust: Set<String>
-    val chainalysisBaseUrl: String
-    val chainalysisApiKey: String
-    val hashDitBaseUrl: String
-    val hashDitApiKey: String
     val uswapApiBaseUrl: String
     val uswapApiKey: String
     val tonApiKey: String

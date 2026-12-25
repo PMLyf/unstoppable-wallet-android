@@ -75,15 +75,15 @@ stellarKit = "4ecccc5"
 xrpKit = "291142a"
 nearKit = "856d2e3"
 tonKit = "d28b371"
-bitcoinKit = "dce0ea1"
+bitcoinKit = "d5f9938"
 hdWalletKit = "a74b51f3"
 ethereumKit = "1540f38"
 feeRateKit = "e8fd6a9"
 marketKit = "3b12d2e"
 solanaKit = "d5a3b0f"
 tronKit = "2118b16"
-thorchainKit = "568a089"
-zcashSdk = "6.0.0"
+thorchainKit = "165fcb0"
+zcashSdk = "9.0.0-20261218.175159-1"
 
 # Binance
 binanceConnector = "3.4.1"
@@ -257,6 +257,8 @@ kit-market = { module = "com.github.horizontalsystems:market-kit-android", versi
 kit-solana = { module = "com.github.horizontalsystems:solana-kit-android", version.ref = "solanaKit" }
 kit-tron = { module = "com.github.horizontalsystems:tron-kit-android", version.ref = "tronKit" }
 kit-thorchain = { module = "com.github.horizontalsystems:thorchain-kit-android", version.ref = "thorchainKit" }
+# Zodl's own build of its Zcash SDK 9.0.0 (tag v9.0.0), taken as the timestamped snapshot Zodl
+# published: there is no 9.0.0 release on Maven Central. The repository is in settings.gradle.kts.
 zcash-android-sdk = { module = "com.zodl.android:zcash-android-sdk", version.ref = "zcashSdk" }
 # rust backend of the sdk (transitive implementation dep) — needed at compile time for
 # synchronizer-free address validation (RustBackend.isValid*Addr)
@@ -266,6 +268,10 @@ zcash-android-slipstream = { module = "com.zodl.android:zcash-android-sdk-slipst
 # lightwalletd gRPC client — transitive dependency of zcash-android-sdk, declared here so the
 # version stays pinned together with the other SDK modules (also used directly by the endpoint pinger)
 zcash-android-lightwallet-client = { module = "com.zodl.android:lightwallet-client", version.ref = "zcashSdk" }
+# protobuf runtime of the SDK's generated classes — the SDK declares it `implementation`, so it is
+# not on our compile classpath; the Zcash module reads the SDK's proposal message (ZcashProposalPools).
+# Compile-only: at run time the SDK brings its own version.
+zcash-protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version = "4.34.0" }
 
 # Binance
 binance-connector = { module = "io.github.binance:binance-connector-java", version.ref = "binanceConnector" }

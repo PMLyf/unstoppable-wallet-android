@@ -581,7 +581,8 @@ private fun NoCoinsBlock(onAddClick: () -> Unit) {
     }
 }
 
-// Lets the last row scroll clear of the floating Add button.
+// Lets the last row scroll clear of the floating Add button: the button's 32 dp and 24 dp
+// on each side of it.
 private val ListBottomPadding = 80.dp
 
 // Shown once the list has left its top, and always when the list cannot

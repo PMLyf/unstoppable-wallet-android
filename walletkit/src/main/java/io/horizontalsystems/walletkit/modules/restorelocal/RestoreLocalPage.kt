@@ -3,11 +3,8 @@ package io.horizontalsystems.walletkit.modules.restorelocal
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +21,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +50,7 @@ import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInputPassword
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
 import io.horizontalsystems.walletkit.uiv3.components.bottomsheet.BottomSheetContent
@@ -175,7 +172,6 @@ private fun RestoreLocalScreen(
     val uiState = viewModel.uiState
     var hidePassphrase by remember { mutableStateOf(true) }
     val view = LocalView.current
-    val keyboardController = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(uiState.restored) {
         if (uiState.restored) {
@@ -210,8 +206,6 @@ private fun RestoreLocalScreen(
                 true,
                 statPage
             )
-            keyboardController?.hide()
-            delay(300)
             viewModel.onSelectCoinsShown()
             openSelectCoins.invoke()
 
@@ -221,8 +215,6 @@ private fun RestoreLocalScreen(
 
     LaunchedEffect(uiState.showBackupItems) {
         if (uiState.showBackupItems) {
-            keyboardController?.hide()
-            delay(300)
             viewModel.onBackupItemsShown()
             openBackupItems.invoke()
         }
@@ -237,10 +229,23 @@ private fun RestoreLocalScreen(
                 onClick = onBackClick
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = stringResource(R.string.Button_Next),
+                    loadingIndicator = uiState.showButtonSpinner,
+                    enabled = uiState.showButtonSpinner.not(),
+                    onClick = {
+                        viewModel.onImportClick()
+                    }
+                )
+            }
+        },
     ) {
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.ime)
-        ) {
+        Column {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -262,20 +267,7 @@ private fun RestoreLocalScreen(
                         hidePassphrase = !hidePassphrase
                     }
                 )
-                VSpacer(32.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = stringResource(R.string.Button_Next),
-                    loadingIndicator = uiState.showButtonSpinner,
-                    enabled = uiState.showButtonSpinner.not(),
-                    onClick = {
-                        viewModel.onImportClick()
-                    }
-                )
+                BottomBarShadeSpace()
             }
         }
     }

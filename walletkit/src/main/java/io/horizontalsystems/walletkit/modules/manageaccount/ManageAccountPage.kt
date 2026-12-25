@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalView
@@ -28,6 +28,7 @@ import io.horizontalsystems.designkit.components.ButtonVariant
 import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.managers.FaqManager
 import io.horizontalsystems.walletkit.core.stats.StatEntity
 import io.horizontalsystems.walletkit.core.stats.StatEvent
@@ -72,7 +73,15 @@ data class ManageAccountPage(val input: Input) : HSPage() {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
-        ManageAccountScreen(navigation, input.accountId)
+        // Read once: when the wallet is deleted while the page is open, the view model
+        // closes the page; a second lookup here would close one more page under it.
+        val account = remember { App.accountManager.account(input.accountId) }
+        if (account == null) {
+            navigation.removeLastUntil(ManageAccountPage::class, true)
+            return
+        }
+
+        ManageAccountScreen(navigation, account)
     }
 
     @Serializable
@@ -80,10 +89,11 @@ data class ManageAccountPage(val input: Input) : HSPage() {
 }
 
 @Composable
-fun ManageAccountScreen(navigation: HSNavigation, accountId: String) {
-    val viewModel =
-        viewModel<ManageAccountViewModel>(factory = ManageAccountModule.Factory(accountId))
-
+fun ManageAccountScreen(
+    navigation: HSNavigation,
+    account: Account,
+    viewModel: ManageAccountViewModel = viewModel(factory = ManageAccountModule.Factory(account)),
+) {
     val viewState = viewModel.viewState
     LaunchedEffect(viewState.closeScreen) {
         if (viewState.closeScreen) {
@@ -108,7 +118,6 @@ fun ManageAccountScreen(navigation: HSNavigation, accountId: String) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
         ) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState())
@@ -169,7 +178,7 @@ fun ManageAccountScreen(navigation: HSNavigation, accountId: String) {
                     HeaderNote.None -> Unit
                 }
 
-                KeyActions(viewModel, navigation)
+                KeyActions(viewState.keyActions, viewModel.account, navigation)
 
                 if (viewState.backupActions.isNotEmpty()) {
                     BackupActions(
@@ -222,8 +231,8 @@ private fun BackupActions(
                         icon = painterResource(id = R.drawable.pen_24),
                         attention = action.showAttention,
                         completed = action.completed,
-                        onClick = navigation.authorizedAction {
-                            navigation.slideFromBottom(
+                        onClick = {
+                            navigation.slideFromRight(
                                 BackupKeyPage(account)
                             )
 
@@ -243,8 +252,8 @@ private fun BackupActions(
                         modifier = Modifier.testTag(TestTags.ACCOUNT_LOCAL_BACKUP),
                         icon = painterResource(id = R.drawable.folder_24),
                         attention = action.showAttention,
-                        onClick = navigation.authorizedAction {
-                            navigation.slideFromBottom(BackupLocalPage(account))
+                        onClick = {
+                            navigation.slideFromRight(BackupLocalPage(account))
 
                             stat(
                                 page = StatPage.ManageWallet,
@@ -274,18 +283,22 @@ private fun BackupActions(
 
 @Composable
 private fun KeyActions(
-    viewModel: ManageAccountViewModel,
+    keyActions: List<KeyAction>,
+    account: Account,
     navigation: HSNavigation
 ) {
     val actionItems = mutableListOf<@Composable () -> Unit>()
 
-    viewModel.viewState.keyActions.forEach { keyAction ->
+    keyActions.forEach { keyAction ->
         when (keyAction) {
             KeyAction.RecoveryPhrase -> {
                 actionItems.add {
-                    val authorizedAction = navigation.authorizedAction {
+                    AccountActionItem(
+                        title = stringResource(id = R.string.RecoveryPhrase_Title),
+                        icon = painterResource(id = R.drawable.list_24)
+                    ) {
                         navigation.slideFromRight(
-                            RecoveryPhrasePage(viewModel.account)
+                            RecoveryPhrasePage(account)
                         )
 
                         stat(
@@ -293,11 +306,6 @@ private fun KeyActions(
                             event = StatEvent.Open(StatPage.RecoveryPhrase)
                         )
                     }
-                    AccountActionItem(
-                        title = stringResource(id = R.string.RecoveryPhrase_Title),
-                        icon = painterResource(id = R.drawable.list_24),
-                        onClick = authorizedAction
-                    )
                 }
             }
 
@@ -308,7 +316,7 @@ private fun KeyActions(
                         icon = painterResource(id = R.drawable.key_24)
                     ) {
                         navigation.slideFromRight(
-                            PrivateKeysPage(viewModel.account)
+                            PrivateKeysPage(account)
                         )
 
                         stat(
@@ -326,7 +334,7 @@ private fun KeyActions(
                         icon = painterResource(id = R.drawable.binocular_24)
                     ) {
                         navigation.slideFromRight(
-                            PublicKeysPage(viewModel.account)
+                            PublicKeysPage(account)
                         )
 
                         stat(

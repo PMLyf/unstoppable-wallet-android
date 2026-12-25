@@ -36,12 +36,13 @@ import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.TextImportantWarning
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RecoveryPhrasePage(val input: Account) : HSPage(screenshotEnabled = false) {
+data class RecoveryPhrasePage(val input: Account) : HSPage(screenshotEnabled = false, requireAuthorization = true) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
@@ -79,7 +80,12 @@ private fun RecoveryPhraseScreen(
                     )
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ActionButton(R.string.Alert_Copy) {
+                showBottomSheet = true
+            }
+        },
     ) {
         Column {
             Column(
@@ -100,9 +106,7 @@ private fun RecoveryPhraseScreen(
                 }
                 VSpacer(24.dp)
                 PassphraseCell(viewModel.passphrase, hidden)
-            }
-            ActionButton(R.string.Alert_Copy) {
-                showBottomSheet = true
+                BottomBarShadeSpace()
             }
         }
         if (showBottomSheet) {

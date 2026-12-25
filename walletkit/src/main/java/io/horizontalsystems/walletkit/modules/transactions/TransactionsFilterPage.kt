@@ -37,6 +37,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
@@ -89,7 +90,20 @@ fun FilterScreen(
                     viewModel.resetFilters()
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    title = stringResource(R.string.Button_Apply),
+                    onClick = {
+                        navigation.removeLastOrNull()
+                    },
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -164,19 +178,7 @@ fun FilterScreen(
                 InfoText(
                     text = stringResource(R.string.Transactions_Filter_StablecoinDustAmount_Description),
                 )
-                VSpacer(24.dp)
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    title = stringResource(R.string.Button_Apply),
-                    onClick = {
-                        navigation.removeLastOrNull()
-                    },
-                )
+                BottomBarShadeSpace()
             }
         }
     }

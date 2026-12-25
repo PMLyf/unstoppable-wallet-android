@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,6 +52,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottomsheet.BottomSheetContent
 import kotlinx.coroutines.Dispatchers
@@ -102,6 +104,7 @@ fun MoneroAccountsScreen(
                 title = TranslatableString.ResString(R.string.Monero_NewAccount),
                 icon = R.drawable.plus_24,
                 tint = ComposeAppTheme.colors.jacob,
+                testTag = TestTags.MONERO_ACCOUNTS_ADD,
                 onClick = { sheetMode = AccountNameSheetMode.Create }
             ),
         ),
@@ -229,6 +232,7 @@ private fun AccountCell(
             variant = ButtonVariant.Secondary,
             size = ButtonSize.Small,
             icon = painterResource(R.drawable.pen_24),
+            modifier = Modifier.testTag(TestTags.moneroAccountRename(account.index)),
             onClick = onClickEdit
         )
     }

@@ -25,6 +25,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.FormsInput
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInputStateWarning
 import io.horizontalsystems.walletkit.ui.compose.components.HeaderText
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 
 @Composable
@@ -45,7 +46,18 @@ fun AddZcashEndpointScreen(navigation: HSNavigation) {
                 icon = R.drawable.close_24,
                 onClick = { navigation.removeLastOrNull() }
             )
-        )
+        ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = stringResource(R.string.Button_Add),
+                    onClick = { viewModel.onAddClick() },
+                )
+            }
+        },
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -62,17 +74,7 @@ fun AddZcashEndpointScreen(navigation: HSNavigation) {
                     hint = "https://",
                     state = getState(viewModel.uiState.urlCaution)
                 )
-                Spacer(Modifier.height(60.dp))
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = stringResource(R.string.Button_Add),
-                    onClick = { viewModel.onAddClick() },
-                )
+                BottomBarShadeSpace()
             }
         }
     }

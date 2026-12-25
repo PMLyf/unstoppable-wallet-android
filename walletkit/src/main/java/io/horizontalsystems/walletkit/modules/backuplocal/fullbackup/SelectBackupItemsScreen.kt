@@ -14,7 +14,7 @@ import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.entities.ViewState
 import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
-import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
@@ -120,7 +120,7 @@ fun SelectBackupItemsScreen(
                                 )
                             }
                         }
-                        VSpacer(height = 32.dp)
+                        BottomBarShadeSpace()
                     }
                 }
 

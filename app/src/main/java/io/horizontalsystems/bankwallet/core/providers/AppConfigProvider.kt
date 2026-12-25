@@ -54,6 +54,8 @@ class AppConfigProvider(localStorage: ILocalStorage) : IAppConfigProvider {
     override val trongridApiKeys: List<String> = BuildConfig.TRONGRID_API_KEYS.split(",")
     override val udnApiKey = BuildConfig.UDN_API_KEY
     override val thorchainApiKey = BuildConfig.THORCHAIN_API_KEY
+    override val runebondApiBaseUrl = "https://integrators.runebond.com/"
+    override val runebondApiKey = BuildConfig.RUNEBOND_API_KEY
     override val appLinksHost = BuildConfig.APP_LINKS_HOST
 
     override val fiatDecimal: Int = 2
@@ -161,14 +163,6 @@ class AppConfigProvider(localStorage: ILocalStorage) : IAppConfigProvider {
     override val spamCoinsWithoutMicroDust: Set<String> = setOf(
         "USDT", "USDC", "USDD", "DAI", "BUSD", "EURS", "BSC-USD",
     )
-
-    override val chainalysisBaseUrl = BuildConfig.CHAINALYSIS_BASE_URL
-
-    override val chainalysisApiKey = BuildConfig.CHAINALYSIS_API_KEY
-
-    override val hashDitBaseUrl = BuildConfig.HASH_DIT_BASE_URL
-
-    override val hashDitApiKey = BuildConfig.HASH_DIT_API_KEY
 
     override val uswapApiBaseUrl = BuildConfig.USWAP_API_BASE_URL
 

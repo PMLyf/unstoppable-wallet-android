@@ -78,25 +78,19 @@
     <ID>ComposableNaming:Text.kt:@Composable fun body_bran</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_grey</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_grey50</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun body_jacob</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_leah</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_lucian</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_orange</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun body_remus</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun captionSB_grey</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun captionSB_grey50</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun captionSB_jacob</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun captionSB_leah</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun captionSB_orange</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_bran</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_grey</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_jacob</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun caption_leah</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_lucian</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_orange</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun caption_remus</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun headline1_bran</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun headline1_grey</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun headline1_leah</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun headline2_jacob</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun headline2_leah</ID>
@@ -115,7 +109,6 @@
     <ID>ComposableNaming:Text.kt:@Composable fun subhead2_lucian</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subhead2_orange</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subhead2_remus</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun subheadR_grey</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subheadR_leah</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subheadSB_andy</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subheadSB_grey</ID>
@@ -124,9 +117,7 @@
     <ID>ComposableNaming:Text.kt:@Composable fun subheadSB_remus</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subhead_grey</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun subhead_leah</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun title3_jacob</ID>
     <ID>ComposableNaming:Text.kt:@Composable fun title3_leah</ID>
-    <ID>ComposableNaming:Text.kt:@Composable fun title3_orange</ID>
     <ID>ComposableParamOrder:AlertCard.kt:@Composable fun AlertCard</ID>
     <ID>ComposableParamOrder:AppearancePage.kt:@Composable private fun DropdownCell</ID>
     <ID>ComposableParamOrder:Badge.kt:@Composable fun Badge</ID>
@@ -165,9 +156,6 @@
     <ID>ComposableParamOrder:FormsInputAddress.kt:@Composable fun FormsInputAddress</ID>
     <ID>ComposableParamOrder:GraphicLine.kt:@Composable fun GraphicLine</ID>
     <ID>ComposableParamOrder:HSAmountText.kt:@Composable fun HSAmountText</ID>
-    <ID>ComposableParamOrder:HSBadge.kt:@Composable fun HSBadge</ID>
-    <ID>ComposableParamOrder:HSBadge.kt:@Composable fun HSBadgeOutline</ID>
-    <ID>ComposableParamOrder:HSBadge.kt:@Composable private fun HSBadgeBase</ID>
     <ID>ComposableParamOrder:HSButton.kt:@Composable fun HSButton</ID>
     <ID>ComposableParamOrder:HSCellButton.kt:@Composable fun HSCellButton</ID>
     <ID>ComposableParamOrder:HSDropdownButton.kt:@Composable fun HSDropdownButton</ID>
@@ -197,7 +185,6 @@
     <ID>ComposableParamOrder:RestorePhraseScreen.kt:@Composable fun SuggestionsBar</ID>
     <ID>ComposableParamOrder:SectionHeader.kt:@Composable fun SectionHeader</ID>
     <ID>ComposableParamOrder:SectionHeader.kt:@Composable fun SectionHeaderColored</ID>
-    <ID>ComposableParamOrder:SemiCircleChart.kt:@Composable fun SemiCircleChart</ID>
     <ID>ComposableParamOrder:SendInputCell.kt:@Composable fun SendInputCell</ID>
     <ID>ComposableParamOrder:SharedTransactionViews.kt:@Composable fun AddressCell</ID>
     <ID>ComposableParamOrder:SwapPage.kt:@Composable fun AmountInput</ID>
@@ -219,7 +206,6 @@
     <ID>ConstructorParameterNaming:ContactsPage.kt:AddressPage.Result$val added_address: ContactAddress? = null</ID>
     <ID>ConstructorParameterNaming:ContactsPage.kt:AddressPage.Result$val deleted_address: ContactAddress? = null</ID>
     <ID>ConstructorParameterNaming:ContactsRepository.kt:ContactsRepository.ContactJson.AddressJson$val blockchain_uid: String</ID>
-    <ID>ConstructorParameterNaming:HashDitAddressValidator.kt:HashDitAddressValidator.AddressSecurityResponse.Data$val overall_score: String</ID>
     <ID>ConstructorParameterNaming:MoneroAdapter.kt:MoneroAdapter$private val _activeAccountFlow: MutableStateFlow&lt;Int&gt;</ID>
     <ID>ConstructorParameterNaming:Typography.kt:Typography$title2М: TextStyle = TextStyle( fontWeight = FontWeight.Medium, fontSize = 36.sp, letterSpacing = 0.sp, )</ID>
     <ID>ConstructorParameterNaming:Typography.kt:Typography$val title2М: TextStyle</ID>
@@ -422,14 +408,12 @@
     <ID>LargeClass:USwapProvider.kt:USwapProvider : ISplitSwapProvider</ID>
     <ID>LongMethod:AccountsStorage.kt:AccountsStorage$private fun getAccountRecord: AccountRecord</ID>
     <ID>LongMethod:ActivateTokenPage.kt:@Composable fun ActivateTokenScreen</ID>
-    <ID>LongMethod:AddMoneroNodeScreen.kt:@Composable fun AddMoneroNodeScreen</ID>
     <ID>LongMethod:AddTokenPage.kt:@Composable private fun AddTokenScreen</ID>
     <ID>LongMethod:AddressCell.kt:@Composable fun AddressCell</ID>
     <ID>LongMethod:AddressScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddressScreen</ID>
     <ID>LongMethod:AddressUriParser.kt:AddressUriParser$override fun parse: AddressUriResult</ID>
     <ID>LongMethod:App.kt:App$override fun onCreate</ID>
     <ID>LongMethod:App.kt:App$private fun startTasks</ID>
-    <ID>LongMethod:AppBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AppBar</ID>
     <ID>LongMethod:AppDatabase.kt:AppDatabase.Companion$private fun buildDatabase: AppDatabase</ID>
     <ID>LongMethod:AppStatusScreen.kt:@Composable fun AppStatusScreen</ID>
     <ID>LongMethod:AppearancePage.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AppearanceScreen</ID>
@@ -461,7 +445,6 @@
     <ID>LongMethod:CoinAnalyticsViewModel.kt:CoinAnalyticsViewModel$private fun getViewItems: List&lt;BlockViewItem&gt;</ID>
     <ID>LongMethod:CoinListComponents.kt:@Composable fun CoinList</ID>
     <ID>LongMethod:CoinListComponents.kt:@Composable fun CoinListSlidable</ID>
-    <ID>LongMethod:CoinListComponents.kt:@OptIn(ExperimentalMaterialApi::class) @Composable fun CategoryCard</ID>
     <ID>LongMethod:CoinListOrderable.kt:@Composable fun CoinListOrderable</ID>
     <ID>LongMethod:CoinOverviewScreen.kt:@Composable fun CoinOverviewScreen</ID>
     <ID>LongMethod:CoinOverviewViewModel.kt:CoinOverviewViewModel$private fun getTokenVariants: TokenVariants?</ID>
@@ -507,7 +490,6 @@
     <ID>LongMethod:MainSettingsScreen.kt:@Composable private fun SettingSections</ID>
     <ID>LongMethod:MainViewModel.kt:MainViewModel$fun handleDeepLink</ID>
     <ID>LongMethod:ManageAccountPage.kt:@Composable fun ManageAccountScreen</ID>
-    <ID>LongMethod:ManageAccountPage.kt:@Composable private fun KeyActions</ID>
     <ID>LongMethod:ManageAccountsPage.kt:@Composable fun ManageAccountsScreen</ID>
     <ID>LongMethod:ManageWalletsPage.kt:@OptIn(ExperimentalAnimationApi::class) @Composable private fun ManageWalletsScreen</ID>
     <ID>LongMethod:MarketFavoritesScreen.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun MarketFavoritesScreen</ID>
@@ -556,7 +538,6 @@
     <ID>LongMethod:RoiSelectCoinsPage.kt:@OptIn(ExperimentalMaterialApi::class) @Composable fun RoiSelectCoinsScreen</ID>
     <ID>LongMethod:RsiSettingsScreen.kt:@Composable fun RsiSettingsScreen</ID>
     <ID>LongMethod:SectorsSelectorPage.kt:@Composable fun SectorsSelectorScreen</ID>
-    <ID>LongMethod:SecureSendConfigSheet.kt:@Composable private fun SecureSendConfigScreen</ID>
     <ID>LongMethod:SecuritySettingsPage.kt:@Composable private fun SecurityCenterScreen</ID>
     <ID>LongMethod:SelectBackupItemsScreen.kt:@Composable fun SelectBackupItemsScreen</ID>
     <ID>LongMethod:SelectBlockchainsPage.kt:@Composable private fun SelectBlockchainsScreen</ID>
@@ -618,7 +599,6 @@
     <ID>LongMethod:TransactionInfoPage.kt:@Composable fun TransactionInfoSection</ID>
     <ID>LongMethod:TransactionInfoViewItemFactory.kt:TransactionInfoViewItemFactory$fun getViewItemSections: List&lt;List&lt;TransactionInfoViewItem&gt;&gt;</ID>
     <ID>LongMethod:TransactionSpeedUpCancelPage.kt:@Composable private fun TransactionSpeedUpCancelScreen</ID>
-    <ID>LongMethod:TransactionViewItemFactory.kt:TransactionViewItemFactory$fun convertToViewItem: TransactionViewItem</ID>
     <ID>LongMethod:TransactionViewItemFactory.kt:TransactionViewItemFactory$private fun convertToViewItem: TransactionViewItem</ID>
     <ID>LongMethod:TransactionViewItemFactory.kt:TransactionViewItemFactory$private fun createViewItemFromTonTransactionRecord: TransactionViewItem</ID>
     <ID>LongMethod:TransactionViewItemFactoryHelper.kt:TransactionViewItemFactoryHelper$fun getStatusSectionItems: List&lt;TransactionInfoViewItem&gt;</ID>
@@ -745,16 +725,13 @@
     <ID>ModifierMissing:Cell.kt:@Composable fun CellSingleLine</ID>
     <ID>ModifierMissing:Cell.kt:@Composable fun CellSingleLineLawrenceSection</ID>
     <ID>ModifierMissing:Cell.kt:@Composable fun CellUniversalLawrenceSection</ID>
-    <ID>ModifierMissing:Cell.kt:@Composable fun SectionItemBorderedRowUniversalClear</ID>
     <ID>ModifierMissing:Cell.kt:@Composable fun SectionUniversalItem</ID>
     <ID>ModifierMissing:CellBlockchainChecked.kt:@Composable fun CellBlockchainChecked</ID>
     <ID>ModifierMissing:CellGroup.kt:@Composable fun CellGroup</ID>
     <ID>ModifierMissing:CellLeft.kt:@Composable fun CellLeftImage</ID>
     <ID>ModifierMissing:CellLeftCoinIcon.kt:@Composable fun CellLeftCoinIcon</ID>
-    <ID>ModifierMissing:CellLeftLoaderCoinSyncFailed.kt:@Composable fun CellLeftLoaderCoinSyncFailed</ID>
     <ID>ModifierMissing:CellLeftSelectors.kt:@Composable fun CellLeftSelectors</ID>
     <ID>ModifierMissing:CellMiddleInfo.kt:@Composable fun CellMiddleInfo</ID>
-    <ID>ModifierMissing:CellMiddleInfoTextIcon.kt:@Composable fun CellMiddleInfoTextIcon</ID>
     <ID>ModifierMissing:CellNews.kt:@OptIn(ExperimentalMaterialApi::class) @Composable fun CellNews</ID>
     <ID>ModifierMissing:CellRightControlsButtonText.kt:@Composable fun CellRightControlsButtonText</ID>
     <ID>ModifierMissing:CellRightInfoTextIcon.kt:@Composable fun CellRightInfoTextIcon</ID>
@@ -770,7 +747,6 @@
     <ID>ModifierMissing:CoinListComponents.kt:@Composable fun CoinList</ID>
     <ID>ModifierMissing:CoinListComponents.kt:@Composable fun CoinListSlidable</ID>
     <ID>ModifierMissing:CoinListComponents.kt:@Composable fun DescriptionCard</ID>
-    <ID>ModifierMissing:CoinListComponents.kt:@OptIn(ExperimentalMaterialApi::class) @Composable fun CategoryCard</ID>
     <ID>ModifierMissing:CoinListOrderable.kt:@Composable fun CoinListOrderable</ID>
     <ID>ModifierMissing:CoinMarketsScreen.kt:@Composable fun CoinMarketList</ID>
     <ID>ModifierMissing:CoinMarketsScreen.kt:@Composable fun CoinMarketsMenu</ID>
@@ -837,7 +813,6 @@
     <ID>ModifierMissing:Header.kt:@Composable fun PremiumHeader</ID>
     <ID>ModifierMissing:HeaderCell.kt:@Composable fun HeaderCell</ID>
     <ID>ModifierMissing:HsCheckbox.kt:@Composable fun HsCheckbox</ID>
-    <ID>ModifierMissing:HsIconButton.kt:@Composable fun HsBackButton</ID>
     <ID>ModifierMissing:HsTextButton.kt:@Composable fun HsTextButton</ID>
     <ID>ModifierMissing:IndicatorsPage.kt:@Composable fun IndicatorsScreen</ID>
     <ID>ModifierMissing:InfoBlocks.kt:@Composable fun BulletedText</ID>
@@ -882,7 +857,6 @@
     <ID>ModifierMissing:PremiumSubscribedSheet.kt:@Composable fun PremiumSubscribedScreen</ID>
     <ID>ModifierMissing:PrivacySettingsPage.kt:@Composable fun NymVpnBlock</ID>
     <ID>ModifierMissing:PrivacySettingsPage.kt:@Composable fun PrivacyScreen</ID>
-    <ID>ModifierMissing:PrivacySettingsPage.kt:@Composable fun ShareUiDataBlock</ID>
     <ID>ModifierMissing:PrivateKeysPage.kt:@Composable fun ManageAccountScreen</ID>
     <ID>ModifierMissing:PublicKeysPage.kt:@Composable fun ManageAccountScreen</ID>
     <ID>ModifierMissing:RadialGradientBackground.kt:@Composable fun RadialBackground</ID>
@@ -905,7 +879,6 @@
     <ID>ModifierMissing:SecretKeyScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun SecretKeyScreen</ID>
     <ID>ModifierMissing:Section.kt:@Composable fun Section</ID>
     <ID>ModifierMissing:SectorsSelectorPage.kt:@Composable fun SectorsSelectorScreen</ID>
-    <ID>ModifierMissing:SecuritySettingsPage.kt:@Composable fun SecurityCenterCell</ID>
     <ID>ModifierMissing:SelectBackupItemsScreen.kt:@Composable fun SelectBackupItemsScreen</ID>
     <ID>ModifierMissing:SelectContactPage.kt:@Composable fun SelectContactScreen</ID>
     <ID>ModifierMissing:SelectNetworkScreen.kt:@Composable fun SelectNetworkScreen</ID>
@@ -942,7 +915,6 @@
     <ID>ModifierMissing:SharedTransactionViews.kt:@Composable fun TitleValue</ID>
     <ID>ModifierMissing:SharedTransactionViews.kt:@Composable fun TitleValueHex</ID>
     <ID>ModifierMissing:SharedTransactionViews.kt:@Composable fun Token</ID>
-    <ID>ModifierMissing:SliderIndicator.kt:@Composable fun SliderIndicator</ID>
     <ID>ModifierMissing:Spacer.kt:@Composable fun HSpacer</ID>
     <ID>ModifierMissing:Spacer.kt:@Composable fun RowScope.HFillSpacer</ID>
     <ID>ModifierMissing:Spacer.kt:@Composable fun VSpacer</ID>
@@ -1107,7 +1079,6 @@
     <ID>PreviewPublic:Badge.kt:@Preview @Composable fun BadgePreview</ID>
     <ID>PreviewPublic:Badge.kt:@Preview @Composable fun BadgeWithDiffPreview</ID>
     <ID>PreviewPublic:BiometricDisabledDialog.kt:@Preview @Composable fun Preview_BiometricDisabledDialog</ID>
-    <ID>PreviewPublic:BottomSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Preview @Composable fun Preview_BottomSheet</ID>
     <ID>PreviewPublic:BottomSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Preview @Composable fun Preview_BottomSheetContent</ID>
     <ID>PreviewPublic:BottomSheetHeaderV3.kt:@Preview @Composable fun Preview_BottomSheetHeaderV3</ID>
     <ID>PreviewPublic:BottomSheetTextBlock.kt:@Preview @Composable fun Preview_BottomSheetTextBlock</ID>
@@ -1115,7 +1086,6 @@
     <ID>PreviewPublic:Cell.kt:@Preview @Composable fun CellFooterPreview</ID>
     <ID>PreviewPublic:Cell.kt:@Preview @Composable fun Preview_CellPrimary</ID>
     <ID>PreviewPublic:CellLeft.kt:@Preview @Composable fun Preview_CellLeftImage</ID>
-    <ID>PreviewPublic:CellLeftLoaderCoinSyncFailed.kt:@Preview @Composable fun Preview_CellLeftLoaderCoinSyncFailed</ID>
     <ID>PreviewPublic:CellLeftSelectors.kt:@Preview @Composable fun Prev_CellLeftSelectors</ID>
     <ID>PreviewPublic:CellMiddleInfoTextIcon.kt:@Preview @Composable fun Prev_CellMiddleInfoTextIcon</ID>
     <ID>PreviewPublic:CellRightControlsButtonText.kt:@Preview @Composable fun Prev_CellRightControlsButtonText</ID>
@@ -1126,7 +1096,6 @@
     <ID>PreviewPublic:CellRightSelectors.kt:@Preview @Composable fun Prev_CellRightSelectors</ID>
     <ID>PreviewPublic:CoinListComponents.kt:@Preview @Composable fun PreviewListErrorView</ID>
     <ID>PreviewPublic:CoinListComponents.kt:@Preview @Composable fun PreviewScreenMessageWithAction</ID>
-    <ID>PreviewPublic:CoinListComponents.kt:@Preview(showBackground = true) @Composable fun CardPreview</ID>
     <ID>PreviewPublic:CoinOverviewScreen.kt:@Preview @Composable fun LoadingPreview</ID>
     <ID>PreviewPublic:CoinScreenTitle.kt:@Preview @Composable fun CoinScreenTitlePreviewLongTitle</ID>
     <ID>PreviewPublic:CoinScreenTitle.kt:@Preview @Composable fun CoinScreenTitlePreviewNoRank</ID>
@@ -1135,8 +1104,6 @@
     <ID>PreviewPublic:DonateAddressesPage.kt:@Preview @Composable fun DonateScreenPreview</ID>
     <ID>PreviewPublic:DonateBanner.kt:@Preview @Composable fun Preview_DonateBanner</ID>
     <ID>PreviewPublic:FeeRow.kt:@Preview @Composable fun FeeRowPreview</ID>
-    <ID>PreviewPublic:HSBadge.kt:@Preview @Composable fun HSBadge_Preview</ID>
-    <ID>PreviewPublic:HSSwitcher.kt:@Preview @Composable fun HSSwitcherPreview</ID>
     <ID>PreviewPublic:HSTopAppBar.kt:@Preview @Composable fun Preview_HSTopAppBar</ID>
     <ID>PreviewPublic:Header.kt:@Preview @Composable fun Preview_HeaderText</ID>
     <ID>PreviewPublic:InfoErrorMessageDefault.kt:@Preview @Composable fun InfoErrorMessageDefaultPreview</ID>
@@ -1152,7 +1119,6 @@
     <ID>PreviewPublic:QuoteInfoRow.kt:@Preview @Composable fun QuoteInfoRowPreview</ID>
     <ID>PreviewPublic:RadialGradientBackground.kt:@Preview @Composable fun RadialBackgroundPreview</ID>
     <ID>PreviewPublic:RootedDeviceScreen.kt:@Preview @Composable fun Preview_RootedDeviceScreen</ID>
-    <ID>PreviewPublic:SemiCircleChart.kt:@Preview @Composable fun SemiCircleChartPreview</ID>
     <ID>PreviewPublic:TransactionIcon.kt:@Preview @Composable fun Preview_TransactionIcon</ID>
     <ID>PrintStackTrace:BalanceAdapterRepository.kt:BalanceAdapterRepository$e</ID>
     <ID>PrintStackTrace:EncryptDecryptManager.kt:EncryptDecryptManager.Companion$e</ID>
@@ -1167,7 +1133,6 @@
     <ID>ReturnCount:AddXrpTokenBlockchainService.kt:AddXrpTokenBlockchainService$private fun parse: Parsed?</ID>
     <ID>ReturnCount:AddXrpTokenBlockchainService.kt:AddXrpTokenBlockchainService$private fun toLedgerCurrency: String?</ID>
     <ID>ReturnCount:AddZcashEndpointViewModel.kt:AddZcashEndpointViewModel$private fun normalizeUrl: String</ID>
-    <ID>ReturnCount:AddressChecker.kt:BlacklistAddressChecker$override suspend fun isClear: Boolean</ID>
     <ID>ReturnCount:AddressExtractor.kt:AddressExtractor$fun extractAddressFromUri: String</ID>
     <ID>ReturnCount:AddressUriParser.kt:AddressUriParser$override fun parse: AddressUriResult</ID>
     <ID>ReturnCount:AddressUriParser.kt:AddressUriParser$private fun fullAddress: String</ID>
@@ -1368,7 +1333,6 @@
     <ID>SwallowedException:DAppServiceWalletConnect.kt:DAppServiceWalletConnect$e: Exception</ID>
     <ID>SwallowedException:DatabaseConverters.kt:DatabaseConverters$e: Exception</ID>
     <ID>SwallowedException:EarnViewModel.kt:MarketEarnViewModel$e: CancellationException</ID>
-    <ID>SwallowedException:Eip20AddressValidator.kt:Eip20AddressValidator$e: Throwable</ID>
     <ID>SwallowedException:Eip712TypedData.kt:Eip712Parser$e: Exception</ID>
     <ID>SwallowedException:EncryptDecryptManager.kt:EncryptDecryptManager.Companion$e: Exception</ID>
     <ID>SwallowedException:EtfViewModel.kt:EtfViewModel$e: CancellationException</ID>
@@ -1509,7 +1473,6 @@
     <ID>ThrowsCount:BitcoinAdapter.kt:BitcoinAdapter.Companion$fun firstAddress: String</ID>
     <ID>ThrowsCount:CrossPayManager.kt:CrossPayManager$suspend fun commit: CrossPayOrder</ID>
     <ID>ThrowsCount:CrossPayManager.kt:CrossPayManager$suspend fun preview: CrossPayPreview</ID>
-    <ID>ThrowsCount:Eip20AddressValidator.kt:Eip20AddressValidator$suspend fun isClear: Boolean</ID>
     <ID>ThrowsCount:KeyStoreManager.kt:KeyStoreManager$override fun validateKeyStore</ID>
     <ID>ThrowsCount:LitecoinAdapter.kt:LitecoinAdapter.Companion$fun firstAddress : String</ID>
     <ID>ThrowsCount:MainActivityViewModel.kt:MainActivityViewModel$fun validate</ID>
@@ -1529,7 +1492,6 @@
     <ID>ThrowsCount:ThorChainDepositRoute.kt:ThorChainDepositRoute$fun requireEvmCalldata</ID>
     <ID>ThrowsCount:ThorChainDepositRoute.kt:ThorChainDepositRoute$fun settlementTransfer: SettlementTransfer</ID>
     <ID>ThrowsCount:ThorChainDepositRoute.kt:ThorChainDepositRoute$fun shieldedMemoDeposit: ShieldedMemoDeposit</ID>
-    <ID>ThrowsCount:Trc20AddressValidator.kt:Trc20AddressValidator$suspend fun isClear: Boolean</ID>
     <ID>ThrowsCount:USwapProvider.kt:USwapProvider$override suspend fun commit: SwapCommitment</ID>
     <ID>ThrowsCount:USwapProvider.kt:USwapProvider$override suspend fun fetchFinalQuote: SwapFinalQuote</ID>
     <ID>ThrowsCount:USwapProvider.kt:USwapProvider$override suspend fun fetchQuotes: List&lt;SwapQuote&gt;</ID>
@@ -1610,7 +1572,6 @@
     <ID>TooGenericExceptionCaught:DatabaseConverters.kt:DatabaseConverters$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EarnViewModel.kt:MarketEarnViewModel$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:Eip1559GasPriceService.kt:Eip1559GasPriceService$error: Throwable</ID>
-    <ID>TooGenericExceptionCaught:Eip20AddressValidator.kt:Eip20AddressValidator$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:Eip20ApproveConfirmPage.kt:t: Throwable</ID>
     <ID>TooGenericExceptionCaught:Eip20RevokeConfirmPage.kt:t: Throwable</ID>
     <ID>TooGenericExceptionCaught:Eip712TypedData.kt:Eip712Parser$e: Exception</ID>
@@ -1874,7 +1835,6 @@
     <ID>TooManyFunctions:StellarChainPlugin.kt:StellarChainPlugin : ChainPlugin</ID>
     <ID>TooManyFunctions:SubscriptionServiceGooglePlay.kt:SubscriptionServiceGooglePlay : SubscriptionServicePurchasesUpdatedListener</ID>
     <ID>TooManyFunctions:SwapConfirmViewModel.kt:SwapConfirmViewModel : ViewModelUiState</ID>
-    <ID>TooManyFunctions:SwapInfoPage.kt:io.horizontalsystems.walletkit.modules.multiswap.history.SwapInfoPage.kt</ID>
     <ID>TooManyFunctions:SwapPage.kt:io.horizontalsystems.walletkit.modules.multiswap.SwapPage.kt</ID>
     <ID>TooManyFunctions:SwapQuoteService.kt:SwapQuoteService : Clearable</ID>
     <ID>TooManyFunctions:SwapRecordDao.kt:SwapRecordDao</ID>
@@ -2040,13 +2000,12 @@
     <ID>ViewModelInjection:Eip20RevokeConfirmPage.kt:val viewModel = viewModel&lt;Eip20RevokeConfirmViewModel&gt;( factory = Eip20RevokeConfirmViewModel.Factory( input.token, input.spenderAddress, input.allowance ) )</ID>
     <ID>ViewModelInjection:EmaSettingsScreen.kt:val viewModel = viewModel&lt;MovingAverageSettingViewModel&gt;( factory = MovingAverageSettingViewModel.Factory(indicatorSetting) )</ID>
     <ID>ViewModelInjection:EnterAddressScreen.kt:val paymentAddressViewModel = viewModel&lt;AddressParserViewModel&gt;( factory = AddressParserModule.Factory(token = token, prefilledAmount = null) )</ID>
-    <ID>ViewModelInjection:EnterAddressScreen.kt:val viewModel = viewModel&lt;EnterAddressViewModel&gt;( factory = EnterAddressViewModel.Factory( token = token, address = initialAddress, allowNull = allowNull, allowOwnAddress = allowOwnAddress, zcashTransparentOnly = zcashTransparentOnly, ) )</ID>
+    <ID>ViewModelInjection:EnterAddressScreen.kt:val viewModel = viewModel&lt;EnterAddressViewModel&gt;( factory = EnterAddressViewModel.Factory( token = token, address = initialAddress, allowNull = allowNull, allowOwnAddress = allowOwnAddress, zcashTransparentOnly = zcashTransparentOnly, paidByProvider = paidByProvider, ) )</ID>
     <ID>ViewModelInjection:EvmNetworkPage.kt:val viewModel = viewModel&lt;EvmNetworkViewModel&gt;( factory = EvmNetworkModule.Factory(blockchain) )</ID>
     <ID>ViewModelInjection:IndicatorsPage.kt:val chartIndicatorsViewModel = viewModel&lt;ChartIndicatorsViewModel&gt;(factory = ChartIndicatorsViewModel.Factory())</ID>
     <ID>ViewModelInjection:MacdSettingsScreen.kt:val viewModel = viewModel&lt;MacdSettingViewModel&gt;( factory = MacdSettingViewModel.Factory(indicatorSetting) )</ID>
     <ID>ViewModelInjection:MainPage.kt:val localNetworkAccessViewModel = viewModel&lt;LocalNetworkAccessViewModel&gt;(factory = LocalNetworkAccessViewModel.Factory())</ID>
     <ID>ViewModelInjection:MainScreen.kt:val mainActivityViewModel = viewModel&lt;MainActivityViewModel&gt;(viewModelStoreOwner = LocalActivity.current as ComponentActivity)</ID>
-    <ID>ViewModelInjection:ManageAccountPage.kt:val viewModel = viewModel&lt;ManageAccountViewModel&gt;(factory = ManageAccountModule.Factory(accountId))</ID>
     <ID>ViewModelInjection:ManageAccountsPage.kt:val viewModel = viewModel&lt;ManageAccountsViewModel&gt;(factory = ManageAccountsModule.Factory(mode))</ID>
     <ID>ViewModelInjection:MarketFavoritesScreen.kt:val viewModel = viewModel&lt;MarketFavoritesViewModel&gt;(factory = MarketFavoritesModule.Factory())</ID>
     <ID>ViewModelInjection:MarketScreen.kt:val viewModel = viewModel&lt;MarketViewModel&gt;(factory = MarketModule.Factory())</ID>
@@ -2080,7 +2039,6 @@
     <ID>ViewModelInjection:RestorePrivateKeyScreen.kt:val viewModel = viewModel&lt;RestorePrivateKeyViewModel&gt;(factory = RestorePrivateKeyModule.Factory())</ID>
     <ID>ViewModelInjection:RoiSelectCoinsPage.kt:val viewModel = viewModel&lt;RoiSelectCoinsViewModel&gt;(factory = RoiSelectCoinsViewModel.Factory())</ID>
     <ID>ViewModelInjection:RsiSettingsScreen.kt:val viewModel = viewModel&lt;RsiSettingViewModel&gt;( factory = RsiSettingViewModel.Factory(indicatorSetting) )</ID>
-    <ID>ViewModelInjection:SecureSendConfigSheet.kt:val viewModel = viewModel&lt;SecureSendConfigViewModel&gt;(factory = SecureSendConfigModule.Factory())</ID>
     <ID>ViewModelInjection:SelectBackupItemsScreen.kt:val viewModel = viewModel&lt;SelectBackupItemsViewModel&gt;(factory = SelectBackupItemsViewModel.Factory())</ID>
     <ID>ViewModelInjection:SelectBlockchainsPage.kt:val viewModel = viewModel&lt;SelectBlockchainsViewModel&gt;( factory = SelectBlockchainsModule.Factory( accountType, accountName ) )</ID>
     <ID>ViewModelInjection:SelectContactPage.kt:val viewModel = viewModel&lt;SelectContactViewModel&gt;( initializer = SelectContactViewModel.init( input?.selected, input?.blockchainType ) )</ID>
@@ -2101,7 +2059,6 @@
     <ID>ViewModelInjection:TopCoins.kt:val viewModel = viewModel&lt;MarketTopCoinsViewModel&gt;( factory = MarketTopCoinsViewModel.Factory( TopMarket.Top100, SortingField.TopGainers, ) )</ID>
     <ID>ViewModelInjection:TopPairsScreen.kt:val viewModel = viewModel&lt;TopPairsViewModel&gt;(factory = TopPairsViewModel.Factory())</ID>
     <ID>ViewModelInjection:TopSectorsScreen.kt:val viewModel = viewModel&lt;TopSectorsViewModel&gt;(factory = TopSectorsViewModel.Factory())</ID>
-    <ID>ViewModelInjection:TransactionInfoPage.kt:val viewModel = viewModel&lt;TransactionInfoViewModel&gt;(factory = TransactionInfoModule.Factory(transactionRecord))</ID>
     <ID>ViewModelInjection:TransactionSpeedUpCancelPage.kt:val viewModel = viewModel&lt;TransactionSpeedUpCancelViewModel&gt;( factory = TransactionSpeedUpCancelViewModel.Factory( input.blockchainType, input.transactionHash, input.optionType, ) )</ID>
     <ID>ViewModelInjection:TransactionsScreen.kt:val accountsViewModel = viewModel&lt;BalanceAccountsViewModel&gt;(factory = BalanceModule.AccountsFactory())</ID>
     <ID>ViewModelInjection:UnlinkAccountSheet.kt:val viewModel = viewModel&lt;UnlinkAccountViewModel&gt;(factory = UnlinkAccountModule.Factory(account))</ID>

@@ -3,13 +3,13 @@ package io.horizontalsystems.walletkit.modules.market.filtersresult
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +35,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.CoinList
 import io.horizontalsystems.walletkit.ui.compose.components.HSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.HeaderSorting
 import io.horizontalsystems.walletkit.ui.compose.components.ListErrorView
+import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.menu.MenuGroup
 import io.horizontalsystems.walletkit.uiv3.components.menu.MenuItemX
@@ -70,7 +71,7 @@ private fun SearchResultsScreen(
         title = stringResource(R.string.Market_AdvancedSearch_Results),
         onBack = navigation::removeLastOrNull,
     ) {
-        Column(Modifier.navigationBarsPadding()) {
+        Column {
             Crossfade(uiState.viewState, label = "") { state ->
                 when (state) {
                     ViewState.Loading -> {
@@ -110,6 +111,8 @@ private fun SearchResultsScreen(
                                     event = StatEvent.OpenCoin(coinUid)
                                 )
                             },
+                            itemModifier = { Modifier.testTag(TestTags.marketSearchCoin(it.coinUid)) },
+                            favoriteModifier = { Modifier.testTag(TestTags.MARKET_SEARCH_FAVORITE) },
                             preItems = {
                                 stickyHeader {
                                     HeaderSorting(borderBottom = true, borderTop = true) {

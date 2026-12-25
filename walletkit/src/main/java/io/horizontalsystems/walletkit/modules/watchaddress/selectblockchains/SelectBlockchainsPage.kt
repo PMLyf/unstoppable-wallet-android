@@ -5,7 +5,6 @@ import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.walletkit.uiv3.TestTags
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,9 +37,9 @@ import io.horizontalsystems.walletkit.ui.compose.components.Badge
 import io.horizontalsystems.walletkit.ui.compose.components.CellMultilineClear
 import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.ui.compose.components.HsSwitch
-import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
@@ -108,6 +107,20 @@ private fun SelectBlockchainsScreen(
     HSScaffold(
         title = stringResource(title),
         onBack = navigation::removeLastOrNull,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    title = stringResource(R.string.Button_Done),
+                    variant = ButtonVariant.Primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .testTag(TestTags.WATCH_CHAINS_DONE),
+                    enabled = submitEnabled,
+                    onClick = viewModel::onClickWatch,
+                )
+            }
+        },
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth()
@@ -164,23 +177,9 @@ private fun SelectBlockchainsScreen(
                 }
             }
             item {
-                VSpacer(height = 100.dp)
+                BottomBarShadeSpace()
             }
         }
 
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            ButtonsGroupWithShade {
-                HSButton(
-                    title = stringResource(R.string.Button_Done),
-                    variant = ButtonVariant.Primary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .testTag(TestTags.WATCH_CHAINS_DONE),
-                    enabled = submitEnabled,
-                    onClick = viewModel::onClickWatch,
-                )
-            }
-        }
     }
 }

@@ -30,10 +30,10 @@ import io.horizontalsystems.marketkit.models.BlockchainType
 import io.horizontalsystems.marketkit.models.Token
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.core.shorten
 import io.horizontalsystems.walletkit.entities.Address
 import io.horizontalsystems.walletkit.entities.CoinValue
 import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
-import io.horizontalsystems.walletkit.modules.multiswap.history.shortenAddress
 import io.horizontalsystems.walletkit.modules.multiswap.settings.SwapSettingsRecipientPage
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.modules.nav3.HSPage
@@ -41,6 +41,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.uiv3.components.AlertCard
 import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
 import io.horizontalsystems.walletkit.uiv3.components.AlertType
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellPrimary
@@ -52,7 +53,7 @@ import java.math.BigDecimal
 import kotlinx.serialization.Serializable
 
 /**
- * The Private tab's step between the swap screen and the confirmation: where each output goes
+ * The Split tab's step between the swap screen and the confirmation: where each output goes
  * and how the deposit is divided. The shares are requoted as the slider moves; the amounts on the
  * cards are what the provider expects to pay each address. Opens the confirmation itself and
  * stays in the back stack, so going back from it returns here with everything intact.
@@ -75,7 +76,7 @@ data class SplitSwapRecipientsPage(val input: Input) : HSPage() {
 private fun SplitSwapRecipientsScreen(navigation: HSNavigation, input: SplitSwapRecipientsPage.Input) {
     val swapViewModel = navigation.viewModelForScreen<SwapViewModel>(
         input.parentScreenContentKey,
-        key = SwapViewModel.PRIVATE_VIEW_MODEL_KEY,
+        key = SwapViewModel.SPLIT_VIEW_MODEL_KEY,
     )
     val uiState = swapViewModel.uiState
     val tokenOut = uiState.tokenOut ?: return
@@ -85,7 +86,7 @@ private fun SplitSwapRecipientsScreen(navigation: HSNavigation, input: SplitSwap
             SwapConfirmPage(
                 parentScreenContentKey = input.parentScreenContentKey,
                 splitRecipients = swapViewModel.splitRecipientsForConfirm(),
-                swapViewModelKey = SwapViewModel.PRIVATE_VIEW_MODEL_KEY,
+                swapViewModelKey = SwapViewModel.SPLIT_VIEW_MODEL_KEY,
             )
         }
     ) { result ->
@@ -231,7 +232,7 @@ private fun SplitSwapRecipientsScreen(navigation: HSNavigation, input: SplitSwap
                 )
             }
 
-            VSpacer(32.dp)
+            BottomBarShadeSpace()
         }
     }
 }
@@ -286,11 +287,11 @@ private fun RecipientCard(
 
                         contactName != null -> CellMiddleInfo(
                             title = contactName.hs(leah),
-                            subtitle = address.hex.shortenAddress().hs(addressColor),
+                            subtitle = address.hex.shorten().hs(addressColor),
                         )
 
                         else -> CellMiddleInfo(
-                            title = address.hex.shortenAddress().hs(addressColor),
+                            title = address.hex.shorten().hs(addressColor),
                         )
                     }
                     Icon(

@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.RowUniversal
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.body_grey
 import io.horizontalsystems.walletkit.ui.compose.components.body_leah
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
@@ -75,6 +76,23 @@ fun SectorsSelectorScreen(
                 onClick = navigation::removeLastOrNull
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = if (selectedItems.size == 1 && selectedItems[0].item == null) {
+                        stringResource(R.string.Button_Done)
+                    } else {
+                        stringResource(R.string.Market_Filters_Select, selectedItems.size)
+                    },
+                    onClick = {
+                        navigation.removeLastOrNull()
+                    },
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -134,22 +152,7 @@ fun SectorsSelectorScreen(
                         }
                     }
                 }
-                VSpacer(24.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = if (selectedItems.size == 1 && selectedItems[0].item == null) {
-                        stringResource(R.string.Button_Done)
-                    } else {
-                        stringResource(R.string.Market_Filters_Select, selectedItems.size)
-                    },
-                    onClick = {
-                        navigation.removeLastOrNull()
-                    },
-                )
+                BottomBarShadeSpace()
             }
         }
     }

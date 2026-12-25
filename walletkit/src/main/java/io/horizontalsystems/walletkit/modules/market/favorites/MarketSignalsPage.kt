@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.TextImportantWarning
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.sectionItemBorder
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_leah
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.marketkit.models.Analytics.TechnicalAdvice.Advice
 import kotlinx.serialization.Serializable
@@ -59,6 +60,20 @@ fun MarketSignalsScreen(navigation: HSNavigation) {
                 onClick = navigation::removeLastOrNull
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp),
+                    title = stringResource(R.string.Market_Signal_TurnOn),
+                    onClick = {
+                        resultEventBus.sendResult(MarketSignalsPage.Result(true))
+                        navigation.removeLastOrNull()
+                    }
+                )
+            }
+        },
     ) {
         Column {
             LazyColumn(
@@ -111,21 +126,8 @@ fun MarketSignalsScreen(navigation: HSNavigation) {
                 item {
                     VSpacer(height = 16.dp)
                     TextImportantWarning(text = stringResource(id = R.string.Market_Signal_Warning))
-                    VSpacer(height = 50.dp)
+                    BottomBarShadeSpace()
                 }
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp),
-                    title = stringResource(R.string.Market_Signal_TurnOn),
-                    onClick = {
-                        resultEventBus.sendResult(MarketSignalsPage.Result(true))
-                        navigation.removeLastOrNull()
-                    }
-                )
             }
         }
     }

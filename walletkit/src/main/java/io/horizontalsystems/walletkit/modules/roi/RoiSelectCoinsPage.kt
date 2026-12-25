@@ -37,13 +37,13 @@ import io.horizontalsystems.walletkit.ui.compose.components.cell.CellUniversal
 import io.horizontalsystems.walletkit.ui.compose.components.cell.SectionUniversalLawrence
 import io.horizontalsystems.walletkit.ui.compose.components.subhead1_grey
 import io.horizontalsystems.walletkit.uiv3.components.menu.MenuGroup
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
+import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -127,7 +127,6 @@ fun RoiSelectCoinsScreen(navigation: HSNavigation) {
             }
 
             LazyColumn(
-                modifier = Modifier.imePadding(),
                 state = lazyListState,
             ) {
                 items(uiState.coinItems) { item ->
@@ -169,10 +168,7 @@ fun RoiSelectCoinsScreen(navigation: HSNavigation) {
                         )
                     }
                 }
-                item {
-                    // room for the search bar, which floats over the end of the list
-                    VSpacer(88.dp)
-                }
+                item { BottomSearchBarSpace() }
             }
         }
 

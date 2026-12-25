@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.stats.StatEvent
@@ -42,9 +41,9 @@ import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.HsDivider
 import io.horizontalsystems.walletkit.ui.compose.components.ListEmptyView
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
-import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
+import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellLeftImage
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellPrimary
@@ -119,6 +118,7 @@ private fun ManageWalletsScreen(
                 MenuItem(
                     title = TranslatableString.ResString(R.string.ManageCoins_AddToken),
                     icon = R.drawable.plus_24,
+                    testTag = TestTags.MANAGE_COINS_ADD_TOKEN,
                     onClick = {
                         navigation.slideFromRight(AddTokenPage)
 
@@ -222,9 +222,7 @@ private fun ManageWalletsScreen(
                                     )
                                     HsDivider()
                                 }
-                                item {
-                                    VSpacer(88.dp)
-                                }
+                                item { BottomSearchBarSpace() }
                             }
                         }
                     }
@@ -269,13 +267,16 @@ private fun CoinCell(
         right = {
             CellRightControlsSwitcher(
                 checked = viewItem.enabled,
+                modifier = Modifier.testTag(
+                    TestTags.manageCoin(viewItem.item.coin.code, viewItem.item.blockchainType.uid)
+                ),
+                infoModifier = Modifier.testTag(
+                    TestTags.manageCoinsInfo(viewItem.item.coin.code, viewItem.item.blockchainType.uid)
+                ),
                 onInfoClick = if (viewItem.hasInfo) onInfoClick else null,
                 onCheckedChange = { onItemClick.invoke() }
             )
         },
         onClick = onItemClick,
-        modifier = Modifier.testTag(
-            TestTags.manageCoin(viewItem.item.coin.code, viewItem.item.blockchainType.uid)
-        )
     )
 }

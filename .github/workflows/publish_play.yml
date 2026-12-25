@@ -58,17 +58,29 @@ jobs:
     permissions: {}
 
     steps:
+      # The workflow can be started from any branch, and a branch name may
+      # contain "<", ">" or "&". Escaped twice: the Telegram action unescapes
+      # HTML entities once before it sends
+      - name: Escape the ref name
+        id: ref
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          ESCAPED=$(printf '%s' "$REF_NAME" | sed -e 's/&/\&amp;amp;/g' -e 's/</\&amp;lt;/g' -e 's/>/\&amp;gt;/g')
+          echo "name=$ESCAPED" >> $GITHUB_OUTPUT
+
       - name: Notify Telegram on success
         if: needs.publish.result == 'success'
         uses: appleboy/telegram-action@221e6b684967abe813051ee4a37dd61770a83ad3 # v1.0.1
         with:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: html
           disable_web_page_preview: true
           message: |
-            ✅ Google Play upload succeeded
-            Tag: ${{ github.ref_name }}
-            Author: @${{ github.actor }}
+            ✅ ▶️ <b>Google Play upload ${{ steps.ref.outputs.name }}</b>
+
+            Author: ${{ github.actor }}
 
       - name: Notify Telegram on failure
         if: needs.publish.result == 'failure'
@@ -76,9 +88,11 @@ jobs:
         with:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: html
           disable_web_page_preview: true
           message: |
-            ❌ Google Play upload failed
-            Tag: ${{ github.ref_name }}
-            Author: @${{ github.actor }}
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            ❌ ▶️ <b>Google Play upload ${{ steps.ref.outputs.name }} failed</b>
+
+            Author: ${{ github.actor }}
+
+            <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">Run log</a>

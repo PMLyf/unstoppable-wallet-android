@@ -25,6 +25,7 @@ import io.horizontalsystems.walletkit.serializers.BigDecimalSerializer
 import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.info.TextBlock
 import kotlinx.serialization.Serializable
@@ -120,7 +121,7 @@ fun SwapSlippageSettingsScreen(
                 Cautions(listOf(it))
             }
 
-            VSpacer(32.dp)
+            BottomBarShadeSpace()
         }
     }
 }

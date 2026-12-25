@@ -23,6 +23,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.FormsInputStateWarni
 import io.horizontalsystems.walletkit.ui.compose.components.HeaderText
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.marketkit.models.Blockchain
 
@@ -47,7 +48,18 @@ fun AddRpcScreen(
                     navigation.removeLastOrNull()
                 }
             )
-        )
+        ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    title = stringResource(R.string.Button_Add),
+                    onClick = { viewModel.onAddClick() },
+                )
+            }
+        },
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -74,17 +86,7 @@ fun AddRpcScreen(
                     onValueChange = viewModel::onEnterBasicAuth,
                     hint = ""
                 )
-                VSpacer(60.dp)
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    title = stringResource(R.string.Button_Add),
-                    onClick = { viewModel.onAddClick() },
-                )
+                BottomBarShadeSpace()
             }
         }
     }

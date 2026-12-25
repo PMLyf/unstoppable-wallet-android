@@ -8,18 +8,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Text
@@ -67,6 +65,7 @@ import io.horizontalsystems.walletkit.modules.nav3.EntryPage
 import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.ui.helpers.LinkHelper
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.bottombars.bottomEdgeSpace
 import io.horizontalsystems.walletkit.uiv3.components.text.textWithLinks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -191,8 +190,8 @@ private fun WelcomeContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = MinBottomSpace)))
+                .statusBarsPadding()
+                .bottomEdgeSpace()
         ) {
             // The text takes the logo's place in the middle of the whole screen,
             // not of the space the bars and the buttons leave. Where that would
@@ -284,7 +283,7 @@ private fun WelcomeContent(
                         Text(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 32.dp, vertical = 8.dp)
+                                .padding(start = 32.dp, top = 8.dp, end = 32.dp, bottom = 16.dp)
                                 .testTag(TestTags.INTRO_AGREEMENT),
                             text = consentText(onTerms),
                             color = ComposeAppTheme.colors.leah,
@@ -386,9 +385,6 @@ private object WelcomeTimeline {
 private val LogoSize = 288.dp
 
 private val TitleLineGap = 2.dp
-
-// The space the design leaves under the consent line; a shorter navigation bar is padded up to it
-private val MinBottomSpace = 34.dp
 
 @Preview
 @Composable

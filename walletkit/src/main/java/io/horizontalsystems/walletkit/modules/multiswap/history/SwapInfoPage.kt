@@ -41,6 +41,7 @@ import io.horizontalsystems.designkit.components.HSButton
 import io.horizontalsystems.designkit.components.HSLoader
 import io.horizontalsystems.designkit.theme.ComposeAppTheme
 import io.horizontalsystems.walletkit.R
+import io.horizontalsystems.walletkit.core.shorten
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
 import io.horizontalsystems.walletkit.modules.multiswap.SplitAddressRow
@@ -63,6 +64,7 @@ import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.components.AlertCard
 import io.horizontalsystems.walletkit.uiv3.components.AlertFormat
 import io.horizontalsystems.walletkit.uiv3.components.AlertType
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfo
 import io.horizontalsystems.walletkit.uiv3.components.cell.CellMiddleInfoTextIcon
@@ -120,8 +122,8 @@ fun SwapInfoScreen(recordId: Int, navigation: HSNavigation) {
                 ),
             ),
         ),
-        bottomBar = {
-            if (uiState.status == SwapStatus.ActionRequired) {
+        bottomBar = if (uiState.status == SwapStatus.ActionRequired) {
+            {
                 val coroutineScope = rememberCoroutineScope()
                 var refundLoading by remember { mutableStateOf(false) }
                 ButtonsGroupWithShade {
@@ -151,6 +153,8 @@ fun SwapInfoScreen(recordId: Int, navigation: HSNavigation) {
                     )
                 }
             }
+        } else {
+            null
         },
     ) {
         Column(
@@ -199,9 +203,10 @@ fun SwapInfoScreen(recordId: Int, navigation: HSNavigation) {
                     titleCustom = stringResource(R.string.SwapInfo_SwapStoppedByProvider),
                     text = stringResource(R.string.SwapInfo_SwapStoppedByProviderDescription),
                 )
+                BottomBarShadeSpace()
+            } else {
+                VSpacer(32.dp)
             }
-
-            VSpacer(32.dp)
         }
     }
 }
@@ -524,7 +529,7 @@ internal fun RecipientRow(address: String, view: android.view.View) {
         },
         right = {
             CellRightControlsButtonText(
-                subtitle = address.shortenAddress().hs(color = leah),
+                subtitle = address.shorten().hs(color = leah),
                 icon = painterResource(R.drawable.copy_filled_24),
                 iconTint = leah,
                 onIconClick = {
@@ -781,10 +786,6 @@ private fun StepIndicator(isActive: Boolean, isDone: Boolean, isFailed: Boolean 
             contentDescription = null,
         )
     }
-}
-
-internal fun String.shortenAddress(): String {
-    return if (length > 12) take(6) + "..." + takeLast(6) else this
 }
 
 @Composable

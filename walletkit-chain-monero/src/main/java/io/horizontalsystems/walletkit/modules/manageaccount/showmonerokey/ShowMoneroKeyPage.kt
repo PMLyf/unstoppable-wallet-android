@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.TextImportantWarning
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.helpers.TextHelper
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.menu.MenuGroup
 import io.horizontalsystems.walletkit.uiv3.components.menu.MenuItemX
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ShowMoneroKeyPage(val input: Input) : HSPage(screenshotEnabled = false) {
+data class ShowMoneroKeyPage(val input: Input) : HSPage(screenshotEnabled = false, requireAuthorization = true) {
 
     @Composable
     override fun GetContent(navigation: HSNavigation) {
@@ -71,6 +72,16 @@ private fun ShowMoneroKeyScreen(
     HSScaffold(
         title = stringResource(keys.title),
         onBack = navigation::removeLastOrNull,
+        bottomBar = {
+            ActionButton(R.string.Alert_Copy) {
+                if (keys.isPrivate) {
+                    showBottomSheet = true
+                } else {
+                    TextHelper.copyText(keys.getKey(keyType))
+                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
+                }
+            }
+        },
     ) {
         Column {
             Column(
@@ -124,15 +135,7 @@ private fun ShowMoneroKeyScreen(
                         }
                     )
                 }
-            }
-
-            ActionButton(R.string.Alert_Copy) {
-                if (keys.isPrivate) {
-                    showBottomSheet = true
-                } else {
-                    TextHelper.copyText(keys.getKey(keyType))
-                    HudHelper.showSuccessMessage(view, R.string.Hud_Text_Copied)
-                }
+                BottomBarShadeSpace()
             }
         }
         if (showBottomSheet) {

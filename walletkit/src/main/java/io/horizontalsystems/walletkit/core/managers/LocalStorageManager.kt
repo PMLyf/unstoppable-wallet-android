@@ -518,6 +518,20 @@ class LocalStorageManager(
         preferences.edit().putInt("monero_active_account_$accountId", accountIndex).apply()
     }
 
+    // a copy: the set SharedPreferences hands out must not be changed, nor kept past the next write
+    override fun thorchainHiddenNodes(accountId: String): Set<String> =
+        preferences.getStringSet("thorchain_hidden_nodes_$accountId", null)?.toSet() ?: emptySet()
+
+    override fun setThorchainHiddenNodes(accountId: String, nodeAddresses: Set<String>) {
+        val key = "thorchain_hidden_nodes_$accountId"
+        // nothing hidden leaves nothing behind, which is also how a deleted account is cleared
+        if (nodeAddresses.isEmpty()) {
+            preferences.edit().remove(key).apply()
+        } else {
+            preferences.edit().putStringSet(key, nodeAddresses.toSet()).apply()
+        }
+    }
+
     override var marketFavoritesSorting: WatchlistSorting?
         get() = preferences.getString(MARKET_FAVORITES_SORTING, null)?.let {
             WatchlistSorting.valueOf(it)
@@ -722,16 +736,7 @@ class LocalStorageManager(
         val enabled = mutableSetOf<String>()
         if ("ScamProtection" !in disabled) enabled.add("ScamProtection")
         if ("SwapProtection" !in disabled) enabled.add("SwapProtection")
-        if ("SecureSend" in disabled) {
-            // User explicitly disabled Secure Send: all checkers OFF
-        } else {
-            // User explicitly enabled Secure Send: all checkers ON
-            enabled.addAll(listOf(
-                AddressCheckType.Phishing.name,
-                AddressCheckType.Blacklist.name,
-                AddressCheckType.Sanction.name,
-            ))
-        }
+        if ("SecureSend" !in disabled) enabled.add(AddressCheckType.Phishing.name)
         enabledPaidActions = enabled
     }
 }

@@ -31,6 +31,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_lucian
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.serialization.Serializable
 
@@ -89,10 +90,12 @@ fun SetDuressPinSelectAccountsScreen(navigation: HSNavigation) {
                         selected.remove(account.id)
                     }
                 }
-                VSpacer(height = 32.dp)
             }
 
             if (watchAccounts.isNotEmpty()) {
+                if (regularAccounts.isNotEmpty()) {
+                    VSpacer(height = 32.dp)
+                }
                 ItemsSection(
                     title = stringResource(R.string.DuressPinSelectAccounts_SectionWatchWallets_Title),
                     items = watchAccounts,
@@ -104,8 +107,8 @@ fun SetDuressPinSelectAccountsScreen(navigation: HSNavigation) {
                         selected.remove(account.id)
                     }
                 }
-                VSpacer(height = 32.dp)
             }
+            BottomBarShadeSpace()
         }
     }
 }

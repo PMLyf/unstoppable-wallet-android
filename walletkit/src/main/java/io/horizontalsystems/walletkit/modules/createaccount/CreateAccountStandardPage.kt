@@ -1,12 +1,9 @@
 package io.horizontalsystems.walletkit.modules.createaccount
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +39,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.D1
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInputPassword
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.controls.WalletNameInput
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.Section
@@ -105,10 +103,21 @@ private fun CreateAccountIntroScreen(
     HSScaffold(
         title = stringResource(R.string.ManageAccounts_CreateNewWallet),
         onBack = onBackClick,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    title = stringResource(R.string.Button_Create),
+                    variant = ButtonVariant.Primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .testTag(TestTags.CREATE_SUBMIT),
+                    onClick = viewModel::createAccount,
+                )
+            }
+        },
     ) {
-        Column(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.ime)
-        ) {
+        Column {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -214,18 +223,7 @@ private fun CreateAccountIntroScreen(
                     )
                 }
 
-                VSpacer(24.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    title = stringResource(R.string.Button_Create),
-                    variant = ButtonVariant.Primary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .testTag(TestTags.CREATE_SUBMIT),
-                    onClick = viewModel::createAccount,
-                )
+                BottomBarShadeSpace()
             }
         }
     }

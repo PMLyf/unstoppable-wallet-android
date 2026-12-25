@@ -106,6 +106,10 @@ interface ILocalStorage {
     var mainTab: MainModule.MainNavigation?
     fun moneroActiveAccount(accountId: String): Int
     fun setMoneroActiveAccount(accountId: String, accountIndex: Int)
+
+    /** THORChain nodes the user hid from the account's Bonding page; only a node holding none of its RUNE can be hidden. */
+    fun thorchainHiddenNodes(accountId: String): Set<String>
+    fun setThorchainHiddenNodes(accountId: String, nodeAddresses: Set<String>)
     var marketFavoritesSorting: WatchlistSorting?
     var marketFavoritesShowSignals: Boolean
     var marketFavoritesManualSortingOrder: List<String>
@@ -321,10 +325,16 @@ data class BalanceData(
     val pending: BigDecimal = BigDecimal.ZERO,
     val minimumBalance: BigDecimal = BigDecimal.ZERO,
     val reserve: ReserveInfo? = null,
-    val unshielded: BigDecimal = BigDecimal.ZERO
+    val unshielded: BigDecimal = BigDecimal.ZERO,
+    // staked with the network (THORChain node bond): the wallet's, but not spendable until unbonded
+    val bonded: BigDecimal = BigDecimal.ZERO,
+    // funds at the wallet's post-quantum transparent address (Zcash). They are already inside
+    // `available` (confirmed) and `pending` (confirming): this is a breakdown for the token
+    // page, never added to the total a second time
+    val postQuantum: BigDecimal = BigDecimal.ZERO
 ) {
     val total: BigDecimal
-        get() = available + timeLocked + notRelayed + pending + minimumBalance + unshielded
+        get() = available + timeLocked + notRelayed + pending + minimumBalance + unshielded + bonded
 
     fun serialize(gson: Gson): String {
         // the reserve breakdown is presentation state rebuilt by the adapter; not cached
@@ -340,6 +350,18 @@ data class BalanceData(
             return gson.fromJson(v, BalanceData::class.java)?.takeIf {
                 it.available != null && it.timeLocked != null && it.notRelayed != null &&
                     it.pending != null && it.minimumBalance != null && it.unshielded != null
+            }?.let {
+                // a row cached before `bonded` or `postQuantum` existed has no such key; it is
+                // still a valid balance, so it is kept instead of being dropped with the
+                // malformed ones
+                if (it.bonded == null || it.postQuantum == null) {
+                    it.copy(
+                        bonded = if (it.bonded == null) BigDecimal.ZERO else it.bonded,
+                        postQuantum = if (it.postQuantum == null) BigDecimal.ZERO else it.postQuantum,
+                    )
+                } else {
+                    it
+                }
             }
         }
     }
@@ -368,6 +390,14 @@ interface IReceiveAdapter {
      */
     suspend fun getFreshReceiveAddressTransparent(): String? {
         return receiveAddressTransparent
+    }
+
+    /**
+     * The wallet's post-quantum address, on the chains that have one (Zcash). Null when the
+     * wallet has none or cannot hand it out right now.
+     */
+    suspend fun getPostQuantumReceiveAddress(): String? {
+        return null
     }
 
     fun usedAddresses(change: Boolean): List<UsedAddress> {

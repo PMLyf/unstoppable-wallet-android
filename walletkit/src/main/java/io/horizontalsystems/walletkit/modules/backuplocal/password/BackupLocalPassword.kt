@@ -29,6 +29,7 @@ import io.horizontalsystems.walletkit.SnackbarDuration
 import io.horizontalsystems.walletkit.core.App
 import io.horizontalsystems.walletkit.core.launchSafe
 import io.horizontalsystems.walletkit.helpers.HudHelper
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import kotlin.coroutines.cancellation.CancellationException
 import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInput
@@ -119,6 +120,19 @@ fun LocalBackupPasswordScreen(
     HSScaffold(
         title = stringResource(R.string.LocalBackup_ProtectBackup),
         onBack = onBackClick,
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    title = stringResource(R.string.Button_Save),
+                    loadingIndicator = uiState.showButtonSpinner,
+                    enabled = !uiState.showButtonSpinner,
+                    onClick = { viewModel.onSaveClick() }
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -169,18 +183,7 @@ fun LocalBackupPasswordScreen(
                         hidePassphrase = !hidePassphrase
                     }
                 )
-                VSpacer(32.dp)
-            }
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    title = stringResource(R.string.Button_Save),
-                    loadingIndicator = uiState.showButtonSpinner,
-                    enabled = !uiState.showButtonSpinner,
-                    onClick = { viewModel.onSaveClick() }
-                )
+                BottomBarShadeSpace()
             }
         }
     }

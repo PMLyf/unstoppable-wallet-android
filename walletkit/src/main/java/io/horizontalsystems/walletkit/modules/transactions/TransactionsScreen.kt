@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,7 +85,7 @@ fun TransactionsScreen(
         viewModel<BalanceAccountsViewModel>(factory = BalanceModule.AccountsFactory())
 
     // The view model lives as long as the main screen, so the tab is kept between visits.
-    var selectedTab by rememberSaveable { mutableStateOf(viewModel.uiState.tab) }
+    var selectedTab by rememberSaveable(stateSaver = ActivityTabSaver) { mutableStateOf(viewModel.uiState.tab) }
     LaunchedEffect(selectedTab) {
         viewModel.setTab(selectedTab)
     }
@@ -453,12 +454,18 @@ private fun ActivityTabs(
     )
 }
 
+// Saved by name, so that a tab saved by a build that had it and since removed is read as the
+// first tab instead of failing to restore.
+private val ActivityTabSaver = Saver<ActivityTab, String>(
+    save = { it.name },
+    restore = { name -> ActivityTab.entries.firstOrNull { it.name == name } ?: ActivityTab.Transfers },
+)
+
 private val ActivityTab.testTag: String
     get() = when (this) {
         ActivityTab.Transfers -> TestTags.ACTIVITY_TAB_TRANSFER
         ActivityTab.Swaps -> TestTags.ACTIVITY_TAB_SWAP
         ActivityTab.Privates -> TestTags.ACTIVITY_TAB_PRIVATE_SEND
-        ActivityTab.CrossPays -> TestTags.ACTIVITY_TAB_CROSS_PAY
     }
 
 data class Filter<T>(val item: T, val selected: Boolean)

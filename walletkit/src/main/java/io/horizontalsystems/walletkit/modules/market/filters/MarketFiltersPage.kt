@@ -55,6 +55,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.cell.SectionPremiumU
 import io.horizontalsystems.walletkit.ui.compose.components.cell.SectionUniversalLawrence
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
 import io.horizontalsystems.walletkit.uiv3.TestTags
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottomsheet.BottomSheetContent
 import io.horizontalsystems.subscriptions.core.AdvancedSearch
@@ -99,6 +100,21 @@ private fun AdvancedSearchScreen(
                 tint = ComposeAppTheme.colors.orange
             )
         ),
+        bottomBar = {
+            ButtonsGroupWithShade {
+                HSButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    title = uiState.buttonTitle,
+                    onClick = {
+                        navigation.slideFromRight(MarketFiltersResultsPage)
+                    },
+                    loadingIndicator = uiState.showSpinner,
+                    enabled = uiState.buttonEnabled,
+                )
+            }
+        },
     ) {
         Column {
             Column(
@@ -116,20 +132,6 @@ private fun AdvancedSearchScreen(
                         bottomSheetType = type
                         isBottomSheetVisible = true
                     }
-                )
-            }
-
-            ButtonsGroupWithShade {
-                HSButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    title = uiState.buttonTitle,
-                    onClick = {
-                        navigation.slideFromRight(MarketFiltersResultsPage)
-                    },
-                    loadingIndicator = uiState.showSpinner,
-                    enabled = uiState.buttonEnabled,
                 )
             }
         }
@@ -503,7 +505,7 @@ fun AdvancedSearchContent(
         )
     }
 
-    VSpacer(32.dp)
+    BottomBarShadeSpace()
 }
 
 @Composable

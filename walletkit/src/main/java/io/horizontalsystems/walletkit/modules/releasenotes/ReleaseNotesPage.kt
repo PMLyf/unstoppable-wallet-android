@@ -1,15 +1,13 @@
 package io.horizontalsystems.walletkit.modules.releasenotes
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,48 +69,52 @@ fun ReleaseNotesScreen(
                     onCloseClick.invoke()
                 }
             )
-        ) else listOf()
+        ) else listOf(),
+        bottomBar = {
+            ReleaseNotesFooter(
+                twitterUrl = viewModel.twitterUrl,
+                telegramUrl = viewModel.telegramUrl
+            )
+        }
     ) {
-        Column(
+        MarkdownContent(
+            modifier = Modifier.fillMaxSize(),
+            viewState = viewModel.viewState,
+            markdownBlocks = viewModel.markdownBlocks,
+            onRetryClick = { viewModel.retry() },
+            onUrlClick = {}
+        )
+    }
+}
+
+@Composable
+private fun ReleaseNotesFooter(twitterUrl: String, telegramUrl: String) {
+    Column {
+        HsDivider()
+        Row(
             modifier = Modifier
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .fillMaxWidth()
+                .height(62.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            MarkdownContent(
-                modifier = Modifier.weight(1f),
-                viewState = viewModel.viewState,
-                markdownBlocks = viewModel.markdownBlocks,
-                onRetryClick = { viewModel.retry() },
-                onUrlClick = {}
+            Spacer(Modifier.padding(start = 16.dp))
+            IconButton(
+                R.drawable.twitter_logo_24,
+                twitterUrl,
+                stringResource(R.string.CoinPage_Twitter)
+            )
+            IconButton(
+                R.drawable.telegram_logo_24,
+                telegramUrl,
+                stringResource(R.string.CoinPage_Telegram)
             )
 
-            HsDivider()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(ComposeAppTheme.colors.tyler)
-                    .height(62.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Spacer(Modifier.padding(start = 16.dp))
-                IconButton(
-                    R.drawable.twitter_logo_24,
-                    viewModel.twitterUrl,
-                    stringResource(R.string.CoinPage_Twitter)
-                )
-                IconButton(
-                    R.drawable.telegram_logo_24,
-                    viewModel.telegramUrl,
-                    stringResource(R.string.CoinPage_Telegram)
-                )
+            Spacer(Modifier.weight(1f))
 
-                Spacer(Modifier.weight(1f))
-
-                caption_orange(
-                    modifier = Modifier.padding(end = 24.dp),
-                    text = stringResource(R.string.ReleaseNotes_JoinUnstoppables)
-                )
-            }
+            caption_orange(
+                modifier = Modifier.padding(end = 24.dp),
+                text = stringResource(R.string.ReleaseNotes_JoinUnstoppables)
+            )
         }
     }
 }

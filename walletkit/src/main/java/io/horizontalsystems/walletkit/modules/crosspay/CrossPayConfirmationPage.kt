@@ -32,6 +32,7 @@ import io.horizontalsystems.walletkit.entities.Wallet
 import io.horizontalsystems.walletkit.helpers.HudHelper
 import io.horizontalsystems.walletkit.modules.confirm.ConfirmTransactionScreen
 import io.horizontalsystems.walletkit.modules.confirm.ErrorSheet
+import io.horizontalsystems.walletkit.modules.multiswap.DepositMaybeSentException
 import io.horizontalsystems.walletkit.modules.multiswap.SwapCommitFailedException
 import io.horizontalsystems.walletkit.modules.multiswap.messageRes
 import io.horizontalsystems.walletkit.modules.evmfee.Cautions
@@ -57,8 +58,7 @@ import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.modules.evmfee.ButtonsGroupWithShade
-import io.horizontalsystems.walletkit.serializers.HSScreenKClassSerializer
-import kotlin.reflect.KClass
+import io.horizontalsystems.walletkit.modules.nav3.LocalResultEventBus
 
 @Serializable
 data class CrossPayConfirmationPage(val input: Input) : HSPage() {
@@ -74,13 +74,11 @@ data class CrossPayConfirmationPage(val input: Input) : HSPage() {
                     recipient = input.recipient,
                     amountOut = input.amount,
                 ),
-                // The send screen's settings (coin control) are about the token being sent; the
-                // deposit is paid from another token's wallet, which they say nothing about.
                 chainSettings = null,
             )
         )
 
-        CrossPayConfirmationScreen(navigation, viewModel, contentKey(), input.sendEntryPointDestId)
+        CrossPayConfirmationScreen(navigation, viewModel, contentKey())
     }
 
     @Serializable
@@ -89,9 +87,9 @@ data class CrossPayConfirmationPage(val input: Input) : HSPage() {
         val tokenOut: Token,
         val recipient: String,
         @Serializable(with = BigDecimalSerializer::class) val amount: BigDecimal,
-        /** The page the flow pops back to, and removes, after a successful send. */
-        @Serializable(with = HSScreenKClassSerializer::class) val sendEntryPointDestId: KClass<out HSPage>,
     )
+
+    data class Result(val success: Boolean)
 }
 
 @Composable
@@ -99,10 +97,10 @@ private fun CrossPayConfirmationScreen(
     navigation: HSNavigation,
     viewModel: CrossPayConfirmViewModel,
     screenContentKey: String,
-    sendEntryPointDestId: KClass<out HSPage>,
 ) {
     val uiState = viewModel.uiState
     val view = LocalView.current
+    val resultEventBus = LocalResultEventBus.current
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val error = uiState.error
@@ -138,7 +136,8 @@ private fun CrossPayConfirmationScreen(
 
                             HudHelper.showSuccessMessage(view, R.string.Hud_Text_Done)
                             delay(1200)
-                            navigation.removeLastUntil(sendEntryPointDestId, true)
+                            resultEventBus.sendResult(CrossPayConfirmationPage.Result(true))
+                            navigation.removeLastOrNull()
                         } catch (t: kotlinx.coroutines.CancellationException) {
                             // A back press during the success delay cancels this scope;
                             // showing the failure sheet then would invite a second send
@@ -148,6 +147,8 @@ private fun CrossPayConfirmationScreen(
                             // No deposit was sent; a fresh preview is already loading, so the
                             // reason is a passing notice rather than an error sheet.
                             HudHelper.showErrorMessage(view, t.detail ?: context.getString(t.failure.messageRes))
+                        } catch (expected: DepositMaybeSentException) {
+                            // The screen says so itself, in a caution that stays
                         } catch (t: Throwable) {
                             navigation.slideFromBottom(
                                 ErrorSheet(ErrorSheet.Input(errorText(context, t)))
@@ -256,8 +257,9 @@ private fun CrossPayConfirmationScreen(
             )
         }
 
-        if (uiState.cautions.isNotEmpty()) {
-            Cautions(cautions = uiState.cautions)
+        val cautions = listOfNotNull(uiState.maybeSentCaution) + uiState.cautions
+        if (cautions.isNotEmpty()) {
+            Cautions(cautions = cautions)
         }
     }
 }
@@ -270,7 +272,7 @@ private fun CrossPayConfirmationError(navigation: HSNavigation, error: Throwable
     val message = errorText(context, error)
 
     HSScaffold(
-        title = stringResource(R.string.Send_Tab_CrossPay),
+        title = stringResource(R.string.Swap_Tab_CrossPay),
         onBack = navigation::removeLastOrNull,
         bottomBar = {
             ButtonsGroupWithShade {

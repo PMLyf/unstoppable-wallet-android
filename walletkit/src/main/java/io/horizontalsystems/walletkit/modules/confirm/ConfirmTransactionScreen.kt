@@ -1,7 +1,6 @@
 package io.horizontalsystems.walletkit.modules.confirm
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +20,7 @@ import io.horizontalsystems.walletkit.ui.compose.TranslatableString
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItemDropdown
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,34 +89,33 @@ fun ConfirmTransactionScreen(
                 )
             }
         },
+        bottomBar = if (initialLoading) {
+            null
+        } else {
+            {
+                ButtonsGroupWithShade {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        content = buttonsSlot
+                    )
+                }
+            }
+        },
     ) {
         Crossfade(initialLoading) {
             if (it) {
                 Loading()
             } else {
-                Box {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        VSpacer(height = 16.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    VSpacer(height = 16.dp)
 
-                        content.invoke(this)
-
-                        VSpacer(height = 362.dp)
-                    }
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    ) {
-                        ButtonsGroupWithShade {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                content = buttonsSlot
-                            )
-                        }
-                    }
+                    content.invoke(this)
+                    BottomBarShadeSpace()
                 }
             }
         }

@@ -30,6 +30,7 @@ import io.horizontalsystems.walletkit.modules.send.ConfirmationTopSection
 import io.horizontalsystems.walletkit.modules.send.SendResult
 import io.horizontalsystems.walletkit.ui.compose.components.TextWarningVersion2
 import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import kotlinx.coroutines.delay
 import kotlin.reflect.KClass
@@ -93,7 +94,6 @@ fun ZcashMigrationScreen(
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 106.dp)
         ) {
             VSpacer(16.dp)
             ConfirmationTopSection(
@@ -127,6 +127,7 @@ fun ZcashMigrationScreen(
             uiState.error?.let {
                 Cautions(listOf(CautionViewItem.fromThrowable(it)))
             }
+            BottomBarShadeSpace()
         }
     }
 }

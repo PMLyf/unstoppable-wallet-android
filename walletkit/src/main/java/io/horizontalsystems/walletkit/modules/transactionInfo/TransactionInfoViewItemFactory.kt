@@ -23,6 +23,7 @@ import io.horizontalsystems.walletkit.entities.transactionrecords.evm.SwapTransa
 import io.horizontalsystems.walletkit.entities.transactionrecords.evm.UnknownSwapTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.monero.MoneroIncomingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.monero.MoneroOutgoingTransactionRecord
+import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainBondTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainIncomingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.thorchain.ThorchainOutgoingTransactionRecord
 import io.horizontalsystems.walletkit.entities.transactionrecords.solana.SolanaIncomingTransactionRecord
@@ -628,6 +629,54 @@ class TransactionInfoViewItemFactory(
                 if (!transaction.txKey.isNullOrEmpty()) {
                     miscItemsSection.add(TransactionInfoViewItem.TransactionSecretKey(transaction.txKey))
                 }
+            }
+
+            is ThorchainBondTransactionRecord -> {
+                itemSections.add(
+                    listOf(
+                        Transaction(
+                            Translator.getString(transaction.direction.title),
+                            "",
+                            transaction.direction.icon
+                        )
+                    )
+                )
+                // the node is the counterparty: RUNE goes to its bond, or comes back from it
+                val returnedTo = transaction.recipient
+                itemSections.add(
+                    when {
+                        // An operator's unbond for another provider: the amount went to that
+                        // provider. Unsigned, with the address it went to, not as received.
+                        returnedTo != null ->
+                            TransactionViewItemFactoryHelper.getSendSectionItems(
+                                value = transaction.value,
+                                toAddress = returnedTo,
+                                coinPrice = rates[transaction.value.coinUid],
+                                hideAmount = transactionItem.hideAmount,
+                                sentToSelf = true,
+                                blockchainType = blockchainType,
+                            )
+
+                        transaction.direction == ThorchainBondTransactionRecord.Direction.Bond ->
+                            TransactionViewItemFactoryHelper.getSendSectionItems(
+                                value = transaction.value,
+                                toAddress = transaction.nodeAddress,
+                                coinPrice = rates[transaction.value.coinUid],
+                                hideAmount = transactionItem.hideAmount,
+                                blockchainType = blockchainType,
+                            )
+
+                        else ->
+                            TransactionViewItemFactoryHelper.getReceiveSectionItems(
+                                value = transaction.value,
+                                fromAddress = transaction.nodeAddress,
+                                coinPrice = rates[transaction.value.coinUid],
+                                hideAmount = transactionItem.hideAmount,
+                                blockchainType = blockchainType,
+                            )
+                    }
+                )
+                addMemoItem(transaction.memo, miscItemsSection)
             }
 
             is ThorchainIncomingTransactionRecord -> {

@@ -241,10 +241,11 @@ object TradeSignals : IPaidAction
 
 The Defense System actions (`SecureSend`, `ScamProtection`, `SwapProtection`)
 are free: they are not part of the Premium subscription, so never gate them
-with `isActionAllowed`. `ScamProtection` and `SwapProtection` follow the user's
-switch in `PaidActionSettingsManager`; Swap Protection also needs a route that
-supports MEV protection. Secure Send has no switch of its own: each address
-check (`AddressCheckType`) is enabled separately.
+with `isActionAllowed`. All three follow the user's switch in
+`PaidActionSettingsManager`; Swap Protection also needs a route that supports
+MEV protection. `SecureSend` is the Phishing Check of the Security screen: its
+switch is stored under the check's name (`AddressCheckType.Phishing`), which
+the Enter Address screen reads.
 
 ## Conventions
 
@@ -329,6 +330,29 @@ ButtonPrimaryYellow(
   Where the design is silent, ask.
 - Keep Figma's values even when they look wrong, such as low contrast. Raise
   the question; do not deviate silently.
+
+### System bars and the keyboard
+
+- A page is built on `HSScaffold` (`uiv3/components/HSScaffold.kt`). It keeps
+  the page clear of the status bar, the three-button navigation bar and the
+  keyboard, so a screen adds no inset padding of its own:
+  no `navigationBarsPadding`, `imePadding`, `systemBarsPadding` or
+  `windowInsetsPadding`.
+- Buttons pinned to the bottom go into the scaffold's `bottomBar`, which also
+  keeps them clear of the gesture handle. A pinned element outside a
+  scaffold's bottom bar uses `Modifier.bottomEdgeSpace()`.
+- `bottomEdgeSpace()` keeps at least 24 dp under a pinned element even where
+  the phone's navigation bar is lower, as in gesture navigation on many
+  phones. The design reserves that height for the gesture handle. Keep the
+  minimum: do not reduce it to the navigation bar's own height.
+- Scrolling content that ends under a shared overlay ends with that overlay's
+  spacer: `BottomBarShadeSpace()` above a bottom bar with
+  `ButtonsGroupWithShade`,
+  `BottomSearchBarSpace()` under `BottomSearchBar`. Do not guess a height.
+- A notice that should give its place to the keyboard is wrapped in
+  `HiddenWithKeyboard`.
+- The pages that stay outside the scaffold, and what is still open, are in
+  `docs/window-insets.md`.
 
 ### Verifying
 

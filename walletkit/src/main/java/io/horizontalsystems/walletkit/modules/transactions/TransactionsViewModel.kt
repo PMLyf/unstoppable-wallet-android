@@ -306,12 +306,14 @@ data class TransactionViewItem(
         SendToSelf(R.drawable.arrow_return_24, R.string.Transactions_Status_Sending, R.string.Transactions_Status_TransferFailed),
         Approve(R.drawable.unlock_24, R.string.Transactions_Status_Approving, R.string.Transactions_Status_ApprovalFailed),
         Swap(R.drawable.swap_e_24, R.string.Transactions_Status_Swapping, R.string.Transactions_Status_SwapFailed),
-        PrivateSwap(R.drawable.private_swap_24, R.string.Transactions_Status_Swapping, R.string.Transactions_Status_SwapFailed),
+        SplitSwap(R.drawable.split_filled_24, R.string.Transactions_Status_Swapping, R.string.Transactions_Status_SwapFailed),
         PrivateSend(R.drawable.private_send_24, R.string.Transactions_Status_Sending, R.string.Transactions_Status_TransferFailed),
-        CrossPay(R.drawable.double_arrow_24, R.string.Transactions_Status_Swapping, R.string.Transactions_Status_TransferFailed),
+        CrossPay(R.drawable.cross_filled_24, R.string.Transactions_Status_Swapping, R.string.Transactions_Status_SwapFailed),
         Shield(R.drawable.shield_24, R.string.Transactions_Status_Shielding, R.string.Transactions_Status_ShieldingFailed),
         Unshield(R.drawable.shield_off_24, R.string.Transactions_Status_Unshielding, R.string.Transactions_Status_UnshieldFailed),
         Migrate(R.drawable.arrow_out_24, R.string.Transactions_Status_Pending, R.string.Transactions_Status_TransactionFailed),
+        Bond(R.drawable.lock_24, R.string.Transactions_Status_Bonding, R.string.Transactions_Status_BondFailed),
+        Unbond(R.drawable.unlock_24, R.string.Transactions_Status_Unbonding, R.string.Transactions_Status_UnbondFailed),
         Contract(R.drawable.list_24, R.string.Transactions_Status_Pending, R.string.Transactions_Status_TransactionFailed),
         Unknown(R.drawable.warning_24, R.string.Transactions_Status_Pending, R.string.Transactions_Status_TransactionFailed);
 

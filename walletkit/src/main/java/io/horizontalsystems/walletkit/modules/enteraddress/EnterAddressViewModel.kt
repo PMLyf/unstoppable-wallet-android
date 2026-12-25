@@ -58,6 +58,7 @@ class EnterAddressViewModel(
     // The recipient is handed over with its owner, so it waits for the wallets to be known:
     // an address sent off earlier would lose its wallet's name for good.
     private var walletsLoaded = false
+    private val walletsJob: Job
     private var addressValidationInProgress: Boolean = false
     private var addressValidationError: Throwable? = null
     private val availableCheckTypes = addressCheckManager.availableCheckTypes(token)
@@ -65,6 +66,8 @@ class EnterAddressViewModel(
     private var value = ""
     private var inputState: DataState<Address>? = null
     private var parseAddressJob: Job? = null
+    private var pickJob: Job? = null
+    private var picked: PickedAddress? = null
     private val checkJobs: MutableMap<AddressCheckType, Job> = mutableMapOf()
 
     private val addressExtractor = AddressExtractor(token.blockchainType, addressUriParser)
@@ -76,7 +79,7 @@ class EnterAddressViewModel(
         observeCheckSettings()
         observeContacts()
         // Deriving an address can compute a seed from the wallet's recovery phrase
-        viewModelScope.launch(Dispatchers.IO) {
+        walletsJob = viewModelScope.launch(Dispatchers.IO) {
             try {
                 wallets = walletAddresses()
             } finally {
@@ -184,10 +187,50 @@ class EnterAddressViewModel(
             addressValidationInProgress = addressValidationInProgress,
             addressValidationError = addressValidationError,
             checkResults = checkResults,
+            picked = picked,
         )
     }
 
+    /**
+     * Takes an address of the suggestions as the recipient right away. It is one the user
+     * sent to before or saved, so it gets no phishing check and is not shown in the input
+     * first. One the validator rejects is put into the input instead, where its error shows.
+     */
+    fun onPickAddress(value: String) {
+        if (pickJob?.isActive == true || picked != null) return
+
+        pickJob = viewModelScope.launch(Dispatchers.Default) {
+            val address = Address(value)
+            try {
+                addressValidator.validate(address)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                ensureActive()
+                enterAddress(value)
+                return@launch
+            }
+            ensureActive()
+            // The owner is looked up among the wallets, so they have to be loaded first
+            walletsJob.join()
+            val contacts = contactNameAddresses.map { SContact(it.name, it.contactAddress.address) }
+            picked = PickedAddress(address, addressOwner(address.hex, contacts, wallets))
+            emitState()
+        }
+    }
+
+    fun onPickedAddressHandled() {
+        picked = null
+        emitState()
+    }
+
     fun onEnterAddress(value: String) {
+        // What the user enters replaces a suggestion that is still on its way
+        pickJob?.cancel()
+        enterAddress(value)
+    }
+
+    private fun enterAddress(value: String) {
         cancelAllJobs()
 
         // An invalid input stays marked invalid until the new text is validated. Cleared
@@ -285,6 +328,7 @@ class EnterAddressViewModel(
         private val allowNull: Boolean,
         private val allowOwnAddress: Boolean = false,
         private val zcashTransparentOnly: Boolean = false,
+        private val paidByProvider: Boolean = allowOwnAddress,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -302,13 +346,8 @@ class EnterAddressViewModel(
             domainHandlers.add(udnHandler)
             val addressParserChain = AddressParserChain(domainHandlers = domainHandlers)
             val addressUriParser = AddressUriParser(token.blockchainType, token.type)
-            val addressValidator = AddressValidatorFactory.get(token, allowOwnAddress, zcashTransparentOnly)
-            val addressCheckManager = AddressCheckManager(
-                App.spamManager,
-                App.appConfigProvider,
-                App.evmBlockchainManager,
-                App.evmSyncSourceManager
-            )
+            val addressValidator = AddressValidatorFactory.get(token, allowOwnAddress, zcashTransparentOnly, paidByProvider)
+            val addressCheckManager = AddressCheckManager(App.spamManager)
             return EnterAddressViewModel(
                 token,
                 addressUriParser,
@@ -358,9 +397,25 @@ data class EnterAddressUiState(
     val addressValidationInProgress: Boolean,
     val addressValidationError: Throwable?,
     val checkResults: Map<AddressCheckType, AddressCheckData>,
+    /** An address taken from the suggestions, to hand over as the recipient; null once handled. */
+    val picked: PickedAddress? = null,
 ) {
     val risky = checkResults.any { result -> result.value.checkResult == AddressCheckResult.Detected }
+
+    val phishingCheck = phishingCheck(address, checkResults)
 }
+
+/**
+ * The Phishing Check of the entered [address], or null when there is nothing to say about
+ * it: no valid address yet, a blockchain the check does not cover, or the check switched off.
+ */
+internal fun phishingCheck(
+    address: Address?,
+    checkResults: Map<AddressCheckType, AddressCheckData>,
+): AddressCheckData? = checkResults[AddressCheckType.Phishing]
+    ?.takeIf { address != null && !it.disabled }
+
+data class PickedAddress(val address: Address, val owner: AddressOwner?)
 
 /**
  * Whether the input is marked invalid: an error that is not a check's finding. An address a

@@ -1,13 +1,6 @@
 package io.horizontalsystems.walletkit.ui.compose.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,26 +10,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +51,6 @@ import io.horizontalsystems.walletkit.core.iconPlaceholder
 import io.horizontalsystems.walletkit.core.imageUrl
 import io.horizontalsystems.walletkit.modules.market.ImageSource
 import io.horizontalsystems.walletkit.modules.market.MarketViewItem
-import io.horizontalsystems.walletkit.modules.market.search.MarketSearchModule.DiscoveryItem
 import io.horizontalsystems.walletkit.uiv3.components.BoxBordered
 import io.horizontalsystems.walletkit.uiv3.components.ConcealOnScroll
 import io.horizontalsystems.walletkit.uiv3.components.HSSwipeToReveal
@@ -170,6 +156,8 @@ fun CoinList(
     onRemoveFavorite: (String) -> Unit,
     onCoinClick: (String) -> Unit,
     userScrollEnabled: Boolean = true,
+    itemModifier: (MarketViewItem) -> Modifier = { Modifier },
+    favoriteModifier: (MarketViewItem) -> Modifier = { Modifier },
     preItems: LazyListScope.() -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -179,7 +167,7 @@ fun CoinList(
         itemsIndexed(items, key = { _, item -> item.coinUid }) { _, item ->
             BoxBordered(bottom = true) {
                 Row(
-                    modifier = Modifier
+                    modifier = itemModifier(item)
                         .fillMaxWidth()
                         .clickable { onCoinClick.invoke(item.fullCoin.coin.uid) },
                     verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +207,7 @@ fun CoinList(
                     }
                     if (item.favorited) {
                         HsIconButton(
-                            modifier = Modifier
+                            modifier = favoriteModifier(item)
                                 .padding(end = 16.dp)
                                 .size(20.dp),
                             onClick = {
@@ -235,7 +223,7 @@ fun CoinList(
                         }
                     } else {
                         HsIconButton(
-                            modifier = Modifier
+                            modifier = favoriteModifier(item)
                                 .padding(end = 16.dp)
                                 .size(20.dp),
                             onClick = {
@@ -320,7 +308,6 @@ fun ScreenMessageWithAction(
         modifier = modifier
             .padding(paddingValues)
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.ime)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -374,98 +361,6 @@ fun DescriptionCard(title: String?, description: String, image: ImageSource) {
     }
 }
 
-@OptIn(ExperimentalMaterialApi::class)
-@Composable
-fun CategoryCard(
-    type: DiscoveryItem,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.height(128.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = 0.dp,
-        backgroundColor = ComposeAppTheme.colors.lawrence,
-        onClick = onClick
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            when (type) {
-                is DiscoveryItem.TopCoins -> {
-                    Image(
-                        painter = painterResource(R.drawable.ic_top_coins),
-                        contentDescription = "category image",
-                        modifier = Modifier
-                            .height(108.dp)
-                            .width(76.dp)
-                            .align(Alignment.TopEnd),
-                    )
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                    ) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        subhead1_leah(
-                            text = stringResource(R.string.Market_Category_TopCoins),
-                            maxLines = 1
-                        )
-                    }
-                }
-
-                is DiscoveryItem.Category -> {
-                    Crossfade(
-                        targetState = type.coinCategory.imageUrl,
-                        animationSpec = tween(500),
-                        modifier = Modifier
-                            .height(108.dp)
-                            .width(76.dp)
-                            .align(Alignment.TopEnd)
-                    ) { imageRes ->
-                        Image(
-                            painter = rememberAsyncImagePainter(imageRes),
-                            contentDescription = "category image",
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                    ) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        subhead1_leah(
-                            text = type.coinCategory.name,
-                            maxLines = 1
-                        )
-                        AnimatedVisibility(
-                            visible = type.marketData != null,
-                        ) {
-                            type.marketData?.let { marketData ->
-                                Row(modifier = Modifier.padding(top = 8.dp)) {
-                                    caption_grey(
-                                        text = marketData.marketCap ?: "",
-                                        maxLines = 1
-                                    )
-                                    AnimatedVisibility(
-                                        visible = marketData.diff != null,
-                                        enter = fadeIn() + expandHorizontally(),
-                                        exit = fadeOut() + shrinkHorizontally()
-                                    ) {
-                                        marketData.diff?.let { diff ->
-                                            Text(
-                                                text = diffText(diff),
-                                                color = diffColor(diff),
-                                                style = ComposeAppTheme.typography.caption,
-                                                maxLines = 1,
-                                                modifier = Modifier.padding(start = 6.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Preview
 @Composable
 fun PreviewScreenMessageWithAction() {
@@ -483,13 +378,5 @@ fun PreviewListErrorView() {
     ComposeAppTheme {
         ListErrorView(errorText = "Sync error. Try again") {
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun CardPreview() {
-    ComposeAppTheme {
-        CategoryCard(DiscoveryItem.TopCoins, { })
     }
 }

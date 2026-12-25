@@ -1,6 +1,8 @@
 package io.horizontalsystems.walletkit.chain.thorchain
 
+import androidx.compose.runtime.Composable
 import io.horizontalsystems.walletkit.core.App
+import io.horizontalsystems.walletkit.modules.nav3.HSNavigation
 import io.horizontalsystems.walletkit.core.chain.SendChainSettings
 import io.horizontalsystems.walletkit.modules.multiswap.sendtransaction.SendTransactionData
 import java.math.BigDecimal
@@ -36,6 +38,7 @@ import io.horizontalsystems.marketkit.models.TokenQuery
 import io.horizontalsystems.marketkit.models.TokenType
 import io.horizontalsystems.thorchainkit.models.Asset as ThorAsset
 import io.horizontalsystems.thorchainkit.models.ThorchainAssetResolver
+import io.horizontalsystems.thorchainkit.ThorchainKit
 import io.horizontalsystems.thorchainkit.network.Network
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -92,9 +95,12 @@ class ThorchainChainPlugin : ChainPlugin {
             else -> null
         }
 
-    // Thorchain keeps no per-account store of its own — balances and history come from the API on
-    // demand — so there is nothing to delete when an account is removed.
-    override fun clearAccountData(accountId: String) = Unit
+    // What is kept per account: the kit's database (balances, bonds, history with its memos)
+    // and the set of nodes the user hid on the Bonding page (checklist ACC-3).
+    override fun clearAccountData(accountId: String) {
+        ThorchainKit.clear(App.instance, Network.Mainnet, accountId)
+        App.localStorage.setThorchainHiddenNodes(accountId, emptySet())
+    }
 
     override fun createTransactionsAdapter(source: TransactionSource): ITransactionsAdapter? {
         val baseToken = App.coinManager.getToken(TokenQuery(BlockchainType.Thorchain, TokenType.Native)) ?: return null
@@ -172,5 +178,10 @@ class ThorchainChainPlugin : ChainPlugin {
         listOf(AddressHandlerThorchain(Network.Mainnet, BlockchainType.Thorchain))
 
     override fun addressValidator(token: Token): EnterAddressValidator = ThorchainAddressValidator(token)
+
+    @Composable
+    override fun TokenBalanceExtraCells(wallet: Wallet, navigation: HSNavigation) {
+        ThorchainBondedCell(wallet, navigation)
+    }
 
 }

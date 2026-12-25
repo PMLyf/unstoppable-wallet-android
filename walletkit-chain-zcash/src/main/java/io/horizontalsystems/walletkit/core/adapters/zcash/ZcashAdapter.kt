@@ -20,14 +20,13 @@ import cash.z.ecc.android.sdk.model.CreatedTransaction
 import cash.z.ecc.android.sdk.model.FirstClassByteArray
 import cash.z.ecc.android.sdk.model.PercentDecimal
 import cash.z.ecc.android.sdk.model.Proposal
+import cash.z.ecc.android.sdk.model.TPQBalance
 import cash.z.ecc.android.sdk.model.TransactionOverview
 import cash.z.ecc.android.sdk.model.TransactionState
 import cash.z.ecc.android.sdk.model.UnifiedFullViewingKey
 import cash.z.ecc.android.sdk.model.UnifiedAddressRequest
 import cash.z.ecc.android.sdk.model.Zatoshi
 import cash.z.ecc.android.sdk.model.ZcashNetwork
-import cash.z.ecc.android.sdk.model.Zip32AccountIndex
-import cash.z.ecc.android.sdk.tool.DerivationTool
 import cash.z.ecc.android.sdk.type.AddressType
 import co.electriccoin.lightwallet.client.model.LightWalletEndpoint
 import com.zodl.slipstream.SlipstreamSynchronizer
@@ -41,7 +40,9 @@ import io.horizontalsystems.walletkit.core.ILocalStorage
 import io.horizontalsystems.walletkit.core.IReceiveAdapter
 import io.horizontalsystems.walletkit.core.adapters.zcash.ISendZcashAdapter
 import io.horizontalsystems.walletkit.core.ITransactionsAdapter
+import io.horizontalsystems.walletkit.R
 import io.horizontalsystems.walletkit.core.UnsupportedAccountException
+import io.horizontalsystems.walletkit.core.providers.Translator
 import io.horizontalsystems.walletkit.core.managers.RestoreSettings
 import io.horizontalsystems.walletkit.entities.AccountOrigin
 import io.horizontalsystems.walletkit.entities.AccountType
@@ -73,7 +74,6 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
 import java.math.BigDecimal
-import java.util.Base64
 import java.util.Date
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
@@ -129,6 +129,8 @@ class ZcashAdapter(
     override val receiveAddress: String
 
     override val receiveAddressTransparent: String?
+
+    private val postQuantumReceiver: ZcashPostQuantumReceiver
 
     override val isMainNet: Boolean = true
 
@@ -202,6 +204,8 @@ class ZcashAdapter(
             statusInfo["Last Block Info"] = lastBlockInfo ?: ""
             statusInfo["Sync State"] = syncState
             statusInfo["Birthday Height"] = accountBirthday ?: 0
+            statusInfo["Fully Scanned Height"] = synchronizer.fullyScannedHeight.value?.value ?: ""
+            accountBalance?.let { statusInfo["Post-Quantum Balance"] = it.tpq.statusText() }
             return statusInfo
         }
 
@@ -282,7 +286,13 @@ class ZcashAdapter(
                 throw e
             }
         }
+        // The wallet's standing address (quick copy, swap destination): the SDK's default
+        // unified address with all its receivers. The receive screen hands out a fresh
+        // Orchard-only one instead, see getFreshReceiveAddress.
         receiveAddress = runBlocking { synchronizer.getUnifiedAddress(zcashAccount) }
+        postQuantumReceiver = ZcashPostQuantumReceiver(synchronizer, zcashAccount, isSeedWallet = seed != null) {
+            syncState == AdapterState.Synced
+        }
         // A viewing key may leave out the transparent component, and then has no transparent address.
         receiveAddressTransparent = runBlocking {
             try {
@@ -374,26 +384,48 @@ class ZcashAdapter(
         get() = balanceData?.available ?: BigDecimal.ZERO
 
     override suspend fun validate(address: String): ZCashAddressType {
-        if (address == receiveAddress) throw ZcashError.SendToSelfNotAllowed
-        return when (synchronizer.validateAddress(address)) {
+        if (ZcashPostQuantumAddress.isOwn(address, receiveAddress, postQuantumReceiver.knownAddress)) {
+            throw ZcashError.SendToSelfNotAllowed
+        }
+        val recipient = synchronizer.validateAddress(address)
+        recipient.checkSaplingDeposit(synchronizer.latestHeight?.value)
+        return when (recipient) {
             is AddressType.Invalid -> throw ZcashError.InvalidAddress
             is AddressType.Transparent -> ZCashAddressType.Transparent
             is AddressType.Shielded -> ZCashAddressType.Shielded
             is AddressType.Tex -> ZCashAddressType.Transparent
-            AddressType.Unified -> ZCashAddressType.Unified
+            // A unified address whose only receiver is post-quantum is paid through a
+            // transparent output, which carries no memo.
+            AddressType.Unified ->
+                if (synchronizer.canReceiveMemo(address)) ZCashAddressType.Unified else ZCashAddressType.Transparent
         }
     }
 
+    // ZIP 219, see saplingDepositsClosedFor. The address check tells the user early about a
+    // Sapling address; the check of the proposal, which every payment takes, also catches a
+    // unified address the SDK would pay through its Sapling receiver.
+    private suspend fun checkSaplingDeposit(address: String) =
+        synchronizer.validateAddress(address).checkSaplingDeposit(synchronizer.latestHeight?.value)
+
+    // For an address that goes into a payment request, see zcashPaymentUri: a swap's deposit
+    // address comes from a server, so one that is no address at all is refused as well.
+    private suspend fun checkPayable(address: String) {
+        val recipient = synchronizer.validateAddress(address)
+        if (recipient is AddressType.Invalid) throw ZcashError.InvalidAddress
+        recipient.checkSaplingDeposit(synchronizer.latestHeight?.value)
+    }
+
     /**
-     * Gets a fresh unified address with Orchard and Sapling receivers (shielded only).
-     * Falls back to the standard unified address if custom address generation fails.
+     * Gets a fresh unified address with an Orchard receiver only: NU8 closes Sapling deposits
+     * (ZIP 219), so a new address carries no Sapling receiver a sender could be steered to.
+     * Falls back to the wallet's standing address, which has all receivers, if generation fails.
      */
     override suspend fun getFreshReceiveAddress(): String {
         // A new address stored while the engine is in a sync pass fails that pass, which shows
-        // as a sync error until the engine restarts it. The default address is just as valid.
+        // as a sync error until the engine restarts it. The standing address is just as valid.
         if (syncState != AdapterState.Synced) return receiveAddress
         return try {
-            synchronizer.getCustomUnifiedAddress(zcashAccount, UnifiedAddressRequest.shielded)
+            synchronizer.getCustomUnifiedAddress(zcashAccount, UnifiedAddressRequest.Orchard)
         } catch (_: Exception) {
             receiveAddress
         }
@@ -428,6 +460,11 @@ class ZcashAdapter(
 //            receiveAddressTransparent
 //        }
     }
+
+    /** Whether the receive screen offers the wallet's post-quantum address. */
+    suspend fun isPostQuantumAddressOffered(): Boolean = postQuantumReceiver.isOffered()
+
+    override suspend fun getPostQuantumReceiveAddress(): String? = postQuantumReceiver.address()
 
     /**
      * Proposes an immediate full-balance Orchard -> Ironwood migration and returns the
@@ -486,7 +523,7 @@ class ZcashAdapter(
     }
 
     suspend fun shieldTransactionFee(): BigDecimal? =
-        shieldProposal()?.totalFeeRequired()?.convertZatoshiToZec()
+        shieldProposal()?.totalFeeRequired()?.convertZatoshiToZec(decimalCount)
 
     private suspend fun shieldProposal(): Proposal? = synchronizer.proposeShielding(
         account = zcashAccount,
@@ -506,20 +543,27 @@ class ZcashAdapter(
         amount: BigDecimal,
         address: String,
         memo: String
-    ) = synchronizer.proposeTransfer(
-        account = zcashAccount,
-        recipient = address,
-        amount = amount.convertZecToZatoshi(),
-        memo = memo
-    )
+    ): Proposal {
+        checkSaplingDeposit(address)
+        return synchronizer.proposeTransfer(
+            account = zcashAccount,
+            recipient = address,
+            amount = amount.convertZecToZatoshi(),
+            memo = memo
+        ).checkedForSaplingDeposit(synchronizer.latestHeight?.value)
+    }
 
     private suspend fun send(proposal: Proposal): List<String> {
         val seed = seed ?: throw IllegalStateException("A Zcash viewing key cannot spend")
-        val spendingKey = DerivationTool.getInstance().deriveUnifiedSpendingKey(seed, network, Zip32AccountIndex.new(0))
 
         try {
+            // The SDK derives the keys it signs with from the seed. A copy, so nothing the SDK
+            // does to its array reaches ours; never logged: the wrapper prints its bytes.
+            val create = suspend {
+                synchronizer.broadcaster.createProposedTransactions(proposal, zcashAccount, FirstClassByteArray(seed.copyOf()))
+            }
             val result = ZcashSendFlow(
-                create = { synchronizer.broadcaster.createProposedTransactions(proposal, spendingKey) },
+                create = create,
                 hashOf = CreatedTransaction::txIdString,
                 submit = ::submit,
                 ownServer = { lightWalletEndpoint },
@@ -553,45 +597,16 @@ class ZcashAdapter(
         }
 
     suspend fun createProposal(outputs: List<TransferOutput>): Proposal {
-        val paymentUri = createPaymentUri(outputs)
+        outputs.forEach { checkPayable(it.address) }
+        val paymentUri = zcashPaymentUri(outputs)
         return synchronizer.proposeFulfillingPaymentUri(
             zcashAccount,
             paymentUri,
-        )
+        ).checkedForSaplingDeposit(synchronizer.latestHeight?.value)
     }
 
     override suspend fun sendProposal(proposal: Proposal): String? {
         return send(proposal).firstOrNull()
-    }
-
-    private fun createPaymentUri(outputs: List<TransferOutput>): String {
-        val queryParams = mutableListOf<String>()
-
-        outputs.forEachIndexed { index, output ->
-            if (index == 0) {
-                queryParams.add("address=${output.address}")
-                queryParams.add("amount=${output.amount.toPlainString()}")
-                if (output.memo.isNotEmpty()) {
-                    queryParams.add("memo=${encodeBase64Url(output.memo)}")
-                }
-            } else {
-                queryParams.add("address.$index=${output.address}")
-                queryParams.add("amount.$index=${output.amount.toPlainString()}")
-                if (output.memo.isNotEmpty()) {
-                    queryParams.add("memo.$index=${encodeBase64Url(output.memo)}")
-                }
-            }
-        }
-
-        return "zcash:?${queryParams.joinToString("&")}"
-    }
-
-    private fun encodeBase64Url(string: String): String {
-        val encoded = Base64.getEncoder().encodeToString(string.toByteArray(Charsets.UTF_8))
-        return encoded
-            .replace("+", "-")
-            .replace("/", "_")
-            .replace("=", "")
     }
 
     data class TransferOutput(
@@ -720,15 +735,7 @@ class ZcashAdapter(
 
     private fun onBalance(balance: AccountBalance) {
         accountBalance = balance
-        val balanceAvailable = balance.available.convertZatoshiToZec(decimalCount)
-        val balancePending = balance.pending.convertZatoshiToZec(decimalCount)
-        val balanceUnshielded = balance.unshielded.convertZatoshiToZec(decimalCount)
-
-        balanceData = BalanceData(
-            available = balanceAvailable,
-            pending = balancePending,
-            unshielded = balanceUnshielded
-        )
+        balanceData = balance.toBalanceData(decimalCount)
 
         refreshShieldBalance()
         _balanceUpdatedFlow.tryEmit(Unit)
@@ -754,7 +761,10 @@ class ZcashAdapter(
 
     @Synchronized
     private fun refreshShieldBalance() {
-        val data = balanceData ?: return
+        val balance = accountBalance ?: return
+        // Shielded funds only: post-quantum coins are neither shielded nor shieldable.
+        val available = balance.available.convertZatoshiToZec(decimalCount)
+        val pending = balance.pending.convertZatoshiToZec(decimalCount)
         val tip = synchronizer.latestHeight?.value ?: 0L
         val own = ownTransactions
 
@@ -775,12 +785,13 @@ class ZcashAdapter(
             ?: BigDecimal.ZERO
 
         val updated = ZcashShieldBalance(
-            available = data.available,
-            full = data.available + data.pending,
-            transparent = data.unshielded,
+            available = available,
+            full = available + pending,
+            transparent = balance.unshielded.convertZatoshiToZec(decimalCount),
             threshold = minimalShieldThreshold,
             shielding = shielding,
             heldOutput = heldOutput,
+            postQuantum = balance.tpq.spendable.convertZatoshiToZec(decimalCount),
         )
         if (updated != shieldBalance) {
             shieldBalance = updated
@@ -849,7 +860,7 @@ class ZcashAdapter(
                     conflictingHash = null,
                     showRawTransaction = false,
                     amount = transaction.value.convertZatoshiToZec(decimalCount).negate(),
-                    to = transaction.recipients?.firstOrNull()?.addressValue,
+                    to = transaction.recipientAddress,
                     sentToSelf = transaction.sentToSelf,
                     memo = transaction.memo,
                     source = wallet.transactionSource,
@@ -865,9 +876,9 @@ class ZcashAdapter(
 
     /**
      * A transaction the wallet built was not taken. [grpcError]: no server the wallet may use
-     * answered, so whether one received it is not known; the wallet keeps the transaction
-     * and submits it again by itself until it expires. Otherwise a server answered and
-     * refused it.
+     * settled it. None answered, or the answer was a refusal that is not final, so whether
+     * the transaction is out is not known; the wallet keeps it and submits it again by itself
+     * until it expires. Otherwise it was refused for good.
      */
     class ZcashSubmitException(
         message: String,
@@ -881,6 +892,12 @@ class ZcashAdapter(
     sealed class ZcashError : Exception() {
         object InvalidAddress : ZcashError()
         object SendToSelfNotAllowed : ZcashError()
+
+        /** The recipient can be paid only into the Sapling pool, which NU8 closed to deposits. */
+        object SaplingDepositsClosed : ZcashError() {
+            override val message: String
+                get() = Translator.getString(R.string.Send_Address_Error_ZcashSaplingDepositsClosed)
+        }
     }
 
     companion object {
@@ -1043,3 +1060,6 @@ val AccountBalance.available: Zatoshi
 
 val AccountBalance.pending: Zatoshi
     get() = this.sapling.pending + this.orchard.pending + this.ironwood.pending
+
+private fun TPQBalance.statusText(): String =
+    "${spendable.convertZatoshiToZec()} spendable, ${pending.convertZatoshiToZec()} pending"

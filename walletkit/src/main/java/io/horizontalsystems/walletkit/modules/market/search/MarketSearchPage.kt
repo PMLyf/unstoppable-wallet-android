@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,13 +55,13 @@ import io.horizontalsystems.walletkit.ui.compose.components.HsImage
 import io.horizontalsystems.walletkit.ui.compose.components.ListEmptyView
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
 import io.horizontalsystems.walletkit.ui.compose.components.SectionItemBorderedRowUniversalClear
-import io.horizontalsystems.walletkit.ui.compose.components.VSpacer
 import io.horizontalsystems.walletkit.ui.compose.components.headline2_leah
 import io.horizontalsystems.walletkit.ui.compose.components.subhead2_grey
+import io.horizontalsystems.walletkit.uiv3.TestTags
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBar
+import io.horizontalsystems.walletkit.uiv3.components.bottom.BottomSearchBarSpace
 import io.horizontalsystems.marketkit.models.Coin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.Optional
@@ -125,11 +125,11 @@ fun MarketSearchScreen(
             MenuItem(
                 title = TranslatableString.ResString(R.string.Market_Filters),
                 icon = R.drawable.manage_24,
+                testTag = TestTags.MARKET_SEARCH_FILTERS,
                 onClick = {
                     coroutineScope.launch {
                         if (isSearchActive) {
                             isSearchActive = false
-                            delay(500)
                         }
                         navigation.slideFromRight(MarketFiltersPage)
 
@@ -152,7 +152,6 @@ fun MarketSearchScreen(
                 } else {
                     LazyColumn(
                         modifier = Modifier
-                            .imePadding()
                             .fillMaxSize(),
                         state = lazyListState
                     ) {
@@ -189,7 +188,6 @@ fun MarketSearchScreen(
                                                 onClick = {
                                                     isSearchActive = false
                                                     coroutineScope.launch {
-                                                        delay(200)
 
                                                         viewModel.onCoinOpened(coin)
                                                         navigation.slideFromRight(
@@ -202,6 +200,16 @@ fun MarketSearchScreen(
                                                         section = section.statSection
                                                     )
                                                 },
+                                                modifier = when (section) {
+                                                    MarketSearchSection.Recent ->
+                                                        Modifier.testTag(TestTags.marketSearchRecent(coin.uid))
+
+                                                    MarketSearchSection.Popular ->
+                                                        Modifier.testTag(TestTags.marketSearchPopular(coin.uid))
+
+                                                    MarketSearchSection.SearchResults ->
+                                                        Modifier.testTag(TestTags.marketSearchCoin(coin.uid))
+                                                },
                                             )
                                         }
                                     }
@@ -212,9 +220,7 @@ fun MarketSearchScreen(
                         item {
                             HsDivider()
                         }
-                        item {
-                            VSpacer(88.dp)
-                        }
+                        item { BottomSearchBarSpace() }
                     }
                 }
 
@@ -254,9 +260,11 @@ private fun MarketCoin(
     favourited: Boolean,
     onFavoriteClick: (Boolean, String) -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
 
     SectionItemBorderedRowUniversalClear(
+        rowModifier = modifier,
         borderTop = true,
         onClick = onClick
     ) {
@@ -286,7 +294,7 @@ private fun MarketCoin(
         }
         HSpacer(16.dp)
         HsIconButton(
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(20.dp).testTag(TestTags.MARKET_SEARCH_FAVORITE),
             onClick = {
                 onFavoriteClick(favourited, coinUid)
             }

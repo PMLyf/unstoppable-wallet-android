@@ -8,8 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -91,7 +92,9 @@ fun Nav3(entryPage: HSPage) {
     IntentEffect(mainActivityViewModel, hsNavigation)
     Validate(mainActivityViewModel)
     HandleWcEvent(mainActivityViewModel, hsNavigation)
-    ToggleScreenshot(hsNavigation, showUnlock)
+    // True from the moment the keypad is asked for until the last frame of its fade out.
+    var unlockKeypadDrawn by remember { mutableStateOf(false) }
+    ToggleScreenshot(hsNavigation, showUnlock || unlockKeypadDrawn)
     ReportCurrentPageToLockGate(hsNavigation)
 
     LaunchedEffect(isLocked) {
@@ -125,7 +128,13 @@ fun Nav3(entryPage: HSPage) {
                     contentKey = screen.contentKey(),
                     metadata = screen.getMetadata()
                 ) {
-                    screen.GetContent(hsNavigation)
+                    if (screen.requireAuthorization) {
+                        AuthorizedContent(screen, hsNavigation) {
+                            screen.GetContent(hsNavigation)
+                        }
+                    } else {
+                        screen.GetContent(hsNavigation)
+                    }
                 }
             }
         )
@@ -133,11 +142,15 @@ fun Nav3(entryPage: HSPage) {
         AnimatedVisibility(
             visible = showUnlock,
             enter = fadeIn(),
-            // Leaves immediately rather than fading. The secure flag is cleared as soon as the app
-            // unlocks, so an exit animation would keep the keypad composited on a surface that is
-            // capturable again. Entering is unaffected: the flag is set before the fade in starts.
-            exit = ExitTransition.None
+            exit = fadeOut(tween(PASSCODE_FADE_OUT_MILLIS)),
         ) {
+            // The secure flag has to outlive the unlock by the length of the fade out: cleared
+            // with the unlock, it would leave the fading keypad on a surface that is capturable
+            // again. The effect is disposed with the last frame of the fade.
+            DisposableEffect(Unit) {
+                unlockKeypadDrawn = true
+                onDispose { unlockKeypadDrawn = false }
+            }
             PinUnlock(isLocked = showUnlock)
         }
     }
@@ -359,7 +372,11 @@ private fun ReportCurrentPageToLockGate(navigation: HSNavigation) {
 private fun ToggleScreenshot(navigation: HSNavigation, showUnlock: Boolean) {
     val activity = LocalActivity.current
     val currentScreen = navigation.lastOrNull()
-    LaunchedEffect(currentScreen, showUnlock) {
+    // A page that asks for the passcode first shows the keypad whatever its own
+    // screenshotEnabled says. Any such page counts, not only the one on top: a sheet can open
+    // over a page whose keypad is still drawn behind it.
+    val passcodeShown = navigation.pagesAwaitingAuthorization.isNotEmpty()
+    LaunchedEffect(currentScreen, showUnlock, passcodeShown) {
         if (activity != null) {
             activity.currentFocus?.hideKeyboard(activity)
             // The unlock keypad is drawn as an overlay rather than pushed as a page, so it has no
@@ -368,7 +385,7 @@ private fun ToggleScreenshot(navigation: HSNavigation, showUnlock: Boolean) {
             // recordable.
             // E2E builds keep screens capturable so failed UI tests leave readable screenshots
             val secure = !App.appConfigProvider.e2eBuild &&
-                (showUnlock || currentScreen?.screenshotEnabled == false)
+                (showUnlock || passcodeShown || currentScreen?.screenshotEnabled == false)
             if (secure) {
                 activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             } else {

@@ -2,7 +2,6 @@ package io.horizontalsystems.walletkit.modules.moneronetwork.addnode
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,6 +23,7 @@ import io.horizontalsystems.walletkit.ui.compose.components.FormsInput
 import io.horizontalsystems.walletkit.ui.compose.components.FormsInputStateWarning
 import io.horizontalsystems.walletkit.ui.compose.components.HeaderText
 import io.horizontalsystems.walletkit.ui.compose.components.MenuItem
+import io.horizontalsystems.walletkit.uiv3.components.BottomBarShadeSpace
 import io.horizontalsystems.walletkit.uiv3.components.HSScaffold
 
 @Composable
@@ -42,49 +42,10 @@ fun AddMoneroNodeScreen(
             MenuItem(
                 title = TranslatableString.ResString(R.string.Button_Close),
                 icon = R.drawable.close_24,
-                onClick = {
-                    navigation.removeLastOrNull()
-                }
+                onClick = { navigation.removeLastOrNull() }
             )
-        )
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                HeaderText(stringResource(id = R.string.AddMoneroNode_NodeUrl))
-                FormsInput(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    qrScannerEnabled = true,
-                    onValueChange = viewModel::onEnterRpcUrl,
-                    hint = "https://node.com:port",
-                    state = getState(viewModel.uiState.urlCaution)
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-
-                HeaderText(stringResource(id = R.string.AddMoneroNode_Username))
-                FormsInput(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    onValueChange = viewModel::onEnterUsername,
-                    hint = ""
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                HeaderText(stringResource(id = R.string.AddMoneroNode_Pasword))
-                FormsInput(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    onValueChange = viewModel::onEnterPassword,
-                    hint = ""
-                )
-                Spacer(Modifier.height(60.dp))
-            }
-
+        ),
+        bottomBar = {
             ButtonsGroupWithShade {
                 HSButton(
                     modifier = Modifier
@@ -94,6 +55,41 @@ fun AddMoneroNodeScreen(
                     onClick = { viewModel.onAddClick() },
                 )
             }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+        ) {
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            HeaderText(stringResource(id = R.string.AddMoneroNode_NodeUrl))
+            FormsInput(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                qrScannerEnabled = true,
+                onValueChange = viewModel::onEnterRpcUrl,
+                hint = "https://node.com:port",
+                state = getState(viewModel.uiState.urlCaution)
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            HeaderText(stringResource(id = R.string.AddMoneroNode_Username))
+            FormsInput(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                onValueChange = viewModel::onEnterUsername,
+                hint = ""
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            HeaderText(stringResource(id = R.string.AddMoneroNode_Pasword))
+            FormsInput(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                onValueChange = viewModel::onEnterPassword,
+                hint = ""
+            )
+            BottomBarShadeSpace()
         }
     }
 }
